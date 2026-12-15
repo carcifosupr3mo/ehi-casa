@@ -46,7 +46,7 @@ flowchart LR
 ESP32-S3 480×480 con firmware ESPHome + LVGL: Home, Pulizia (info e mappa live con comandi per stanza), Luci, Meteo, 3D (stampante), Musica; standby con foto a rotazione, impostazioni modificabili da Home Assistant.
 
 ## Satellite voce (in costruzione)
-ESP32-S3 N16R8, microfono INMP441, amplificatore MAX98357A, altoparlante 3 W, wake word con microWakeWord, due bus I2S separati. Case 3D in due pezzi generato da script.
+ESP32-S3 N16R8, microfono INMP441, amplificatore MAX98357A, altoparlante 3 W, wake word con microWakeWord, due bus I2S separati.
 
 ![Cablaggio](../assets/cablaggio-satellite.png)
 

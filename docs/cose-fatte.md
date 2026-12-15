@@ -27,7 +27,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Uptime Kuma con avvisi sul telefono, provato con un guasto simulato; pannello dei server con grafici e screenshot.
 
 ## Satellite vocale
-- Scelti e ordinati i componenti; firmware scritto e compilato, case 3D iniziale, schema di cablaggio, comportamento dello schermo con la voce progettato.
+- Scelti e ordinati i componenti; firmware scritto e compilato, schema di cablaggio, comportamento dello schermo con la voce progettato.
 
 ## 15 dic · Pubblicazione
 - Pubblicata la documentazione e, dopo una pulizia di indirizzi, nomi e chiavi, il codice dell'assistente, i firmware dello schermo e del satellite e il case 3D. Repository in sola lettura.
@@ -35,4 +35,4 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 15 dic · Documentazione interna
 - Aggiornata la documentazione di lavoro: backup, agenti IA, avvisi, dashboard dei server, stato dello schermo, nuovo flusso voce progettato (non ancora realizzato) e procedure operative.
 
-*Prossime voci: assemblaggio, case 3D definitivo, prova a voce, firmware definitivo.*
+*Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
