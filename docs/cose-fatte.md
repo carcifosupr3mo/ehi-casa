@@ -46,5 +46,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 
 ## 15 dic · Cerchio voce sullo schermo
 - Lo schermo mostra ora un cerchio al centro, in stile "The Circle", fatto di anelli fissi e due onde che cambiano solo trasparenza. Una versione con immagini ruotate era troppo lenta ed è stata scartata. Rotazione e "respiro" restano idee future.
+- Sera: il cerchio è stato corretto (ora è un cerchio con bordo colorato e alone, grande e centrato) e approvato dall'autore.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
