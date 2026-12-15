@@ -40,4 +40,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Rinnovate le credenziali dello schermo (si applicano al prossimo aggiornamento).
 - Pronta una parola di attivazione provvisoria; l'addestramento di "Ehi casa" è ancora da fare.
 
+## 15 dic · Schermo con la voce
+- Lo schermo è stato aggiornato con la nuova pagina voce e con credenziali rinnovate; la reazione dello schermo alla voce è sotto il secondo.
+- Provata la riserva locale con il modello principale spento: risponde in meno di due minuti. Provate anche le voci di sintesi.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
