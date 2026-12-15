@@ -4,7 +4,7 @@
 # (usate dalle funzioni accorpate di Extended OpenAI). Dopo averlo incollato: controlla la configurazione e RIAVVIA Home Assistant.
 rest_command:
  update_spool:
-    url: "http://192.168.x.11:8001/Spools"
+    url: "http://192.168.x.N:8001/Spools"
     method: POST
     headers:
       Content-Type: "application/json"
@@ -19,7 +19,7 @@ rest_command:
       }
 
  spoolman_update:
-    url: "http://192.168.x.11:8001/update"
+    url: "http://192.168.x.N:8001/update"
     method: POST
     headers:
       Content-Type: application/json
@@ -31,7 +31,7 @@ rest_command:
       }
 
  web_search:
-    url: "http://192.168.x.210:8888/search?q={{ query | urlencode }}&format=json&language=it"
+    url: "http://192.168.x.N:8888/search?q={{ query | urlencode }}&format=json&language=it"
     method: GET
     timeout: 20
 
@@ -43,105 +43,105 @@ rest_command:
     timeout: 15
 
  filamenti_spools:
-    url: "http://192.168.x.203/api/spools"
+    url: "http://192.168.x.N/api/spools"
     method: GET
     timeout: 15
 
  filamenti_printers:
-    url: "http://192.168.x.203/api/printers/live"
+    url: "http://192.168.x.N/api/printers/live"
     method: GET
     timeout: 15
 
  filamenti_jobs:
-    url: "http://192.168.x.203/api/jobs"
+    url: "http://192.168.x.N/api/jobs"
     method: GET
     timeout: 15
 
  filamenti_stats:
-    url: "http://192.168.x.203/api/stats/dashboard"
+    url: "http://192.168.x.N/api/stats/dashboard"
     method: GET
     timeout: 15
 
  assistente_stampa3d:
-    url: "http://192.168.x.210:8090/api/stampa3d"
+    url: "http://192.168.x.N:8090/api/stampa3d"
     method: GET
     timeout: 10
 
  assistente_ricorda:
-    url: "http://192.168.x.210:8090/api/ricorda"
+    url: "http://192.168.x.N:8090/api/ricorda"
     method: POST
     content_type: "application/json"
     payload: '{"text": {{ testo | tojson }}}'
     timeout: 10
 
  assistente_cerca:
-    url: "http://192.168.x.210:8090/api/cerca?q={{ domanda | urlencode }}"
+    url: "http://192.168.x.N:8090/api/cerca?q={{ domanda | urlencode }}"
     method: GET
     timeout: 10
 
  assistente_dimentica:
-    url: "http://192.168.x.210:8090/api/dimentica"
+    url: "http://192.168.x.N:8090/api/dimentica"
     method: POST
     content_type: "application/json"
     payload: '{"text": {{ testo | tojson }}}'
     timeout: 10
 
  assistente_promemoria:
-    url: "http://192.168.x.210:8090/api/promemoria"
+    url: "http://192.168.x.N:8090/api/promemoria"
     method: POST
     content_type: "application/json"
     payload: '{"text": {{ testo | tojson }}}'
     timeout: 15
 
  assistente_rsi:
-    url: "http://192.168.x.210:8090/api/rsi?tipo={{ tipo | default('info') | urlencode }}&n=4"
+    url: "http://192.168.x.N:8090/api/rsi?tipo={{ tipo | default('info') | urlencode }}&n=4"
     method: GET
     timeout: 20
 
  assistente_web_read:
-    url: "http://192.168.x.210:8090/api/web_read?url={{ indirizzo | urlencode }}&max=4000"
+    url: "http://192.168.x.N:8090/api/web_read?url={{ indirizzo | urlencode }}&max=4000"
     method: GET
     timeout: 25
 
  assistente_festivi:
-    url: "http://192.168.x.210:8090/api/festivi?q={{ domanda | default('') | urlencode }}"
+    url: "http://192.168.x.N:8090/api/festivi?q={{ domanda | default('') | urlencode }}"
     method: GET
     timeout: 10
 
  assistente_cambio:
-    url: "http://192.168.x.210:8090/api/cambio?importo={{ importo | default(1) }}&da={{ da | default('CHF') }}"
+    url: "http://192.168.x.N:8090/api/cambio?importo={{ importo | default(1) }}&da={{ da | default('CHF') }}"
     method: GET
     timeout: 15
 
  assistente_briefing:
-    url: "http://192.168.x.210:8090/api/briefing"
+    url: "http://192.168.x.N:8090/api/briefing"
     method: GET
     timeout: 30
 
  assistente_gestionale:
-    url: "http://192.168.x.210:8090/api/gestionale?argomento={{ argomento | default('riassunto') | urlencode }}&materiale={{ materiale | default('') | urlencode }}&colore={{ colore | default('') | urlencode }}&max_g={{ max_g | default(0) }}&n={{ n | default(3) }}"
+    url: "http://192.168.x.N:8090/api/gestionale?argomento={{ argomento | default('riassunto') | urlencode }}&materiale={{ materiale | default('') | urlencode }}&colore={{ colore | default('') | urlencode }}&max_g={{ max_g | default(0) }}&n={{ n | default(3) }}"
     method: GET
     timeout: 15
 
  assistente_lista:
-    url: "http://192.168.x.210:8090/api/lista"
+    url: "http://192.168.x.N:8090/api/lista"
     method: POST
     content_type: "application/json"
     payload: '{"azione": {{ azione | default("leggi") | tojson }}, "lista": {{ lista | default("spesa") | tojson }}, "item": {{ item | default("") | tojson }}, "scadenza": {{ scadenza | default("") | tojson }}}'
     timeout: 15
 
  assistente_info:
-    url: "http://192.168.x.210:8090/api/info?argomento={{ argomento | default('briefing') | urlencode }}&testo={{ testo | default('') | urlencode }}&importo={{ importo | default('') | urlencode }}&da={{ da | default('') | urlencode }}"
+    url: "http://192.168.x.N:8090/api/info?argomento={{ argomento | default('briefing') | urlencode }}&testo={{ testo | default('') | urlencode }}&importo={{ importo | default('') | urlencode }}&da={{ da | default('') | urlencode }}"
     method: GET
     timeout: 35
 
  assistente_web:
-    url: "http://192.168.x.210:8090/api/web?modo={{ modo | default('cerca') | urlencode }}&q={{ q | default('') | urlencode }}"
+    url: "http://192.168.x.N:8090/api/web?modo={{ modo | default('cerca') | urlencode }}&q={{ q | default('') | urlencode }}"
     method: GET
     timeout: 30
 
  assistente_memoria:
-    url: "http://192.168.x.210:8090/api/memoria"
+    url: "http://192.168.x.N:8090/api/memoria"
     method: POST
     content_type: "application/json"
     payload: '{"azione": {{ azione | default("cerca") | tojson }}, "testo": {{ testo | default("") | tojson }}}'

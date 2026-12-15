@@ -9,7 +9,7 @@ Tutti i file sono in `/mnt/project-files/alexa-home/v7/` e sono **completi e def
 Provato prima di consegnare: il server e la pagina in locale (endpoint, pannello con screenshot), le frasi con il motore frasi di Home Assistant (66 frasi, nessun conflitto con le vecchie), i template di batterie, temperature, energia, NAS, meteo e robot sul vostro HA in sola lettura. NON provato: le chiamate vere (robot, voce, cambio dentro HA) perché non ho installato niente.
 
 ## Passo 1: CT 210 (server.py + index.html)
-- `ssh root@192.168.x.210` dal PC, poi incolla `pezzi/pezzo01.txt` ... `pezzo15.txt` in ordine (ognuno stampa "parte N di M ok"), oppure tutto insieme con `installa-v7-ssh.sh`.
+- `ssh root@192.168.x.N` dal PC, poi incolla `pezzi/pezzo01.txt` ... `pezzo15.txt` in ordine (ognuno stampa "parte N di M ok"), oppure tutto insieme con `installa-v7-ssh.sh`.
 - Il pezzo 15 controlla la sintassi, fa `docker restart assistente` (basta, il `.env` non cambia) e prova gli endpoint. Il backup dei file di ora va in `/opt/assistente/backup-v6/`. Memoria e promemoria restano in `/opt/assistente/data/memoria.db`.
 - Poi Ctrl+Maiusc+R sulla scheda della chat.
 

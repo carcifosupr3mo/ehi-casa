@@ -244,7 +244,7 @@ touchscreen:
           brightness: !lambda 'return isnan(id(n_luce_att).state) ? 1.0f : id(n_luce_att).state/100.0f;'
 online_image:
   - id: foto
-    url: http://192.168.x.210:8096/foto.jpg
+    url: http://192.168.x.N:8096/foto.jpg
     format: JPEG
     type: RGB565
     update_interval: never
@@ -253,7 +253,7 @@ online_image:
           id: img_foto
           src: foto
   - id: mappa
-    url: http://192.168.x.210:8097/mappa.jpg
+    url: http://192.168.x.N:8097/mappa.jpg
     format: JPEG
     type: RGB565
     update_interval: never
@@ -292,7 +292,7 @@ script:
           id: foto
           url: !lambda |-
             std::string b = id(ts_cartelle).state;
-            std::string u = "http://192.168.x.210:8096/foto.jpg";
+            std::string u = "http://192.168.x.N:8096/foto.jpg";
             if (b.empty() || b == "unknown" || b == "unavailable") return u;
             std::string e;
             for (char c : b) {{
@@ -327,7 +327,7 @@ script:
   - id: carica_news
     then:
       - http_request.get:
-          url: http://192.168.x.210:8097/news.json
+          url: http://192.168.x.N:8097/news.json
           capture_response: true
           on_response:
             then:

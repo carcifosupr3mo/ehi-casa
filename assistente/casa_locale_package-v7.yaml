@@ -8,7 +8,7 @@
 
 rest:
   # Stampante in diretta, ogni 30 secondi
-  - resource: http://192.168.x.203/api/printers/live
+  - resource: http://192.168.x.N/api/printers/live
     scan_interval: 30
     timeout: 10
     sensor:
@@ -28,7 +28,7 @@ rest:
           - bed_temp
 
   # Magazzino filamenti, ogni 5 minuti
-  - resource: http://192.168.x.203/api/spools
+  - resource: http://192.168.x.N/api/spools
     scan_interval: 300
     timeout: 20
     sensor:
@@ -61,7 +61,7 @@ rest:
           {{ ns.n }}
 
   # Ultima stampa, ogni 5 minuti
-  - resource: http://192.168.x.203/api/jobs
+  - resource: http://192.168.x.N/api/jobs
     scan_interval: 300
     timeout: 20
     sensor:

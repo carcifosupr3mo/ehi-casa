@@ -155,7 +155,7 @@ touchscreen:
           brightness: 100%
 online_image:
   - id: foto
-    url: http://192.168.x.210:8096/foto.jpg
+    url: http://192.168.x.N:8096/foto.jpg
     format: JPEG
     type: RGB565
     update_interval: never
@@ -164,7 +164,7 @@ online_image:
           id: img_foto
           src: foto
   - id: mappa
-    url: http://192.168.x.210:8097/mappa.jpg
+    url: http://192.168.x.N:8097/mappa.jpg
     format: JPEG
     type: RGB565
     update_interval: never
@@ -217,7 +217,7 @@ script:
   - id: carica_news
     then:
       - http_request.get:
-          url: http://192.168.x.210:8097/news.json
+          url: http://192.168.x.N:8097/news.json
           capture_response: true
           on_response:
             then:
