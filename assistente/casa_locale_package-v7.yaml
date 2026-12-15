@@ -1,0 +1,682 @@
+# Destinazione in HA: /config/packages/casa_locale.yaml  (versione 7, sostituisce il file intero)
+# Risposte immediate senza IA: sensori interni (rest + template), intent_script e script delle routine.
+# I sensori si chiamano sensor.locale_* e NON vanno esposti ad Assist (niente device_class, quindi HA non li espone da solo).
+# switch.bambu_p1s resta NON esposto. Entità reali già verificate: luci rgbw2_lampada e rgbw2_tv, Denon denon_avr_x2600h_2 (sorgente "TV Audio"),
+# aspirapolvere vacuum.xiaomi_robot_vacuum_x20 (integrazione Dreame, stanze: cucina 1, pranzo 4, atrio 5, salotto 6; WC e scale esclusi).
+# Novità v7: sensor.locale_batterie / locale_temperature / locale_energia / locale_nas (testo pronto da leggere),
+# frasi per cambio, festività, batterie, temperature, energia, NAS, e "lava" oltre ad "aspira" per il robot.
+
+rest:
+  # Stampante in diretta, ogni 30 secondi
+  - resource: http://192.168.x.203/api/printers/live
+    scan_interval: 30
+    timeout: 10
+    sensor:
+      - name: "Locale stampante"
+        unique_id: locale_stampante
+        value_template: "{{ value_json[0].gcode_state if (value_json | length) > 0 else 'unknown' }}"
+        json_attributes_path: "$[0]"
+        json_attributes:
+          - connected
+          - gcode_state
+          - percent
+          - remaining_min
+          - layer
+          - layers
+          - subtask_name
+          - nozzle_temp
+          - bed_temp
+
+  # Magazzino filamenti, ogni 5 minuti
+  - resource: http://192.168.x.203/api/spools
+    scan_interval: 300
+    timeout: 20
+    sensor:
+      - name: "Locale filamento totale"
+        unique_id: locale_filamento_totale
+        unit_of_measurement: "g"
+        value_template: >-
+          {% set ns = namespace(t=0) %}
+          {% for s in value_json['items'] if not s.is_archived %}
+          {% set g = s.remaining_g | float(0) %}
+          {% if g > 0 %}{% set ns.t = ns.t + g %}{% endif %}
+          {% endfor %}
+          {{ ns.t | round(0) | int }}
+      - name: "Locale bobine"
+        unique_id: locale_bobine
+        value_template: >-
+          {% set ns = namespace(n=0) %}
+          {% for s in value_json['items'] if not s.is_archived %}
+          {% if s.remaining_g | float(0) > 0 %}{% set ns.n = ns.n + 1 %}{% endif %}
+          {% endfor %}
+          {{ ns.n }}
+      - name: "Locale bobine quasi finite"
+        unique_id: locale_bobine_quasi_finite
+        value_template: >-
+          {% set ns = namespace(n=0) %}
+          {% for s in value_json['items'] if not s.is_archived %}
+          {% set g = s.remaining_g | float(0) %}
+          {% if g > 0 and g <= 200 %}{% set ns.n = ns.n + 1 %}{% endif %}
+          {% endfor %}
+          {{ ns.n }}
+
+  # Ultima stampa, ogni 5 minuti
+  - resource: http://192.168.x.203/api/jobs
+    scan_interval: 300
+    timeout: 20
+    sensor:
+      - name: "Locale ultima stampa"
+        unique_id: locale_ultima_stampa
+        value_template: "{{ value_json['items'][0].status if (value_json['items'] | length) > 0 else 'unknown' }}"
+        json_attributes_path: "$.items[0]"
+        json_attributes:
+          - project_name
+          - subtask_name
+          - status
+          - finished_at
+          - filaments
+
+template:
+  # Meteo: stazione di casa + previsioni (Swiss Weather), aggiornato ogni 10 minuti e all'avvio
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/10"
+      - trigger: homeassistant
+        event: start
+    variables:
+      cond_it: >-
+        {{ {'clear-night':'sereno','cloudy':'nuvoloso','exceptional':'eccezionale','fog':'nebbioso','hail':'con grandine','lightning':'con temporali','lightning-rainy':'con temporali e pioggia','partlycloudy':'parzialmente nuvoloso','pouring':'con pioggia forte','rainy':'con pioggia','snowy':'con neve','snowy-rainy':'con nevischio','sunny':'soleggiato','windy':'ventoso','windy-variant':'nuvoloso e ventoso'} }}
+    action:
+      - variables:
+          wx: >-
+            {{ states.weather | rejectattr('state','in',['unavailable','unknown']) | map(attribute='entity_id') | list | first | default('') }}
+      - action: weather.get_forecasts
+        target:
+          entity_id: "{{ wx if wx != '' else 'weather.nessuno' }}"
+        data:
+          type: daily
+        response_variable: fc
+        continue_on_error: true
+      - variables:
+          giorni: "{{ fc[wx].forecast if (fc is defined and wx != '' and fc[wx] is defined) else [] }}"
+          d0: "{{ now().strftime('%Y-%m-%d') }}"
+          d1: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+          oggi: "{{ (giorni | selectattr('datetime','search','^' ~ d0) | list | first) if (giorni | selectattr('datetime','search','^' ~ d0) | list | count) > 0 else (giorni[0] if giorni | count > 0 else none) }}"
+          domani: "{{ (giorni | selectattr('datetime','search','^' ~ d1) | list | first) if (giorni | selectattr('datetime','search','^' ~ d1) | list | count) > 0 else none }}"
+    sensor:
+      - name: "Locale meteo"
+        unique_id: locale_meteo
+        state: "{{ 'ok' if wx != '' else 'nessuno' }}"
+        attributes:
+          temperatura_fuori: "{{ state_attr(wx, 'temperature') if wx != '' else none }}"
+          condizione_ora: "{{ cond_it.get(states(wx), states(wx)) if wx != '' else none }}"
+          vento_ms: "{{ states('sensor.bthome_sensor_5f27_velocita') | float(0) }}"
+          pioggia_oggi: "{{ states('sensor.pioggia_giornaliera') | float(0) }}"
+          oggi_condizione: "{{ cond_it.get(oggi.condition, oggi.condition) if oggi is not none else none }}"
+          oggi_max: "{{ oggi.temperature if oggi is not none else none }}"
+          oggi_min: "{{ oggi.get('templow') if oggi is not none else none }}"
+          oggi_pioggia: "{{ oggi.get('precipitation') if oggi is not none else none }}"
+          domani_condizione: "{{ cond_it.get(domani.condition, domani.condition) if domani is not none else none }}"
+          domani_max: "{{ domani.temperature if domani is not none else none }}"
+          domani_min: "{{ domani.get('templow') if domani is not none else none }}"
+          domani_pioggia: "{{ domani.get('precipitation') if domani is not none else none }}"
+
+  # Batterie: ogni 5 minuti e all'avvio. Sensori con device_class battery (senza i duplicati Batteria+), soglia 20 per cento.
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: homeassistant
+        event: start
+    variables:
+      soglia: 20
+      testo_bat: >-
+        {%- set ns = namespace(basse=[], nomi=[], scar=[], tot=0, min_v=101, min_n='') -%}
+        {%- for s in states.sensor if s.attributes.device_class is defined and s.attributes.device_class == 'battery' and not s.entity_id.endswith('_battery_plus') and s.state | is_number -%}
+        {%- set v = s.state | float(0) -%}
+        {%- set nome = s.name | regex_replace(' (battery|batteria|livello della batteria).*$', '', ignorecase=true) | trim -%}
+        {%- set ns.tot = ns.tot + 1 -%}
+        {%- if v < ns.min_v -%}{%- set ns.min_v = v -%}{%- set ns.min_n = nome -%}{%- endif -%}
+        {%- if v < soglia -%}{%- set ns.basse = ns.basse + [nome ~ ' al ' ~ (v | round(0) | int) ~ ' per cento'] -%}{%- set ns.nomi = ns.nomi + [nome] -%}{%- endif -%}
+        {%- endfor -%}
+        {%- for b in states.binary_sensor | selectattr('attributes.device_class', 'eq', 'battery') | selectattr('state', 'eq', 'on') -%}
+        {%- set nb = b.name | regex_replace(' (battery|batteria).*$', '', ignorecase=true) | trim -%}
+        {%- if nb not in ns.nomi -%}{%- set ns.scar = ns.scar + [nb] -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if ns.tot == 0 -%}Non trovo sensori di batteria che rispondono.
+        {%- elif ns.basse | count > 0 -%}Sotto il venti per cento {{ "c'è" if ns.basse | count == 1 else 'ci sono' }} {{ ns.basse | count }} {{ 'batteria' if ns.basse | count == 1 else 'batterie' }}: {{ ns.basse[:6] | join(', ') }}{% if ns.basse | count > 6 %} e altre {{ ns.basse | count - 6 }}{% endif %}.
+        {%- else -%}Tutte le batterie sono sopra il venti per cento. La più bassa è {{ ns.min_n }} al {{ ns.min_v | round(0) | int }} per cento.
+        {%- endif -%}
+        {%- if ns.scar | count > 0 %} Segnalate come scariche: {{ ns.scar | join(', ') }}.{% endif -%}
+    sensor:
+      - name: "Locale batterie"
+        unique_id: locale_batterie
+        state: "{{ 'ok' if testo_bat else 'nessuno' }}"
+        attributes:
+          testo: "{{ testo_bat }}"
+
+  # Temperature delle stanze (sensori della scheda Temperature di PRINCIPALE). Si aggiorna a ogni variazione e ogni 10 minuti.
+  - trigger:
+      - trigger: state
+        entity_id:
+          - sensor.0x00158d0004648f80_humidity
+          - sensor.0x00158d0004648f80_temperature
+          - sensor.0x00158d000464d9d0_humidity
+          - sensor.0x00158d000464d9d0_temperature
+          - sensor.0x00158d000464da12_humidity
+          - sensor.0x00158d000464da12_temperature
+          - sensor.0x00158d000465fe41_humidity
+          - sensor.0x00158d000465fe41_temperature
+          - sensor.a4c1385a161c_humidity
+          - sensor.a4c1385a161c_temperature
+          - sensor.a4c13884e7ef_humidity
+          - sensor.a4c13884e7ef_temperature
+          - sensor.bthome_sensor_5f27_temperatura
+          - sensor.sensore_temperatura_esempio_relative_humidity_p_2_2
+          - sensor.sensore_temperatura_esempio_temperature_p_2_1
+          - sensor.sonoff_snzb_02d_temperatura
+          - sensor.sonoff_snzb_02d_umidita
+      - trigger: time_pattern
+        minutes: "/10"
+      - trigger: homeassistant
+        event: start
+    variables:
+      t_salotto: >-
+        {%- set e = ['sensor.sensore_temperatura_esempio_temperature_p_2_1'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_temperatura_esempio_relative_humidity_p_2_2'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In salotto {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_camera_ms: >-
+        {%- set e = ['sensor.0x00158d0004648f80_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d0004648f80_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera MS {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_camera_anna: >-
+        {%- set e = ['sensor.0x00158d000464d9d0_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000464d9d0_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Anna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_camera_luca: >-
+        {%- set e = ['sensor.0x00158d000464da12_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000464da12_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Luca {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_caverna: >-
+        {%- set e = ['sensor.a4c1385a161c_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.a4c1385a161c_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nella caverna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_camper: >-
+        {%- set e = ['sensor.sonoff_snzb_02d_temperatura', 'sensor.a4c13884e7ef_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sonoff_snzb_02d_umidita', 'sensor.a4c13884e7ef_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nel camper {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_fuori: >-
+        {%- set e = ['sensor.bthome_sensor_5f27_temperatura', 'sensor.0x00158d000465fe41_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000465fe41_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Fuori {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      muti: >-
+        {%- set l = [('salotto', t_salotto), ('camera MS', t_camera_ms), ('camera di Anna', t_camera_anna), ('camera di Luca', t_camera_luca), ('la caverna', t_caverna), ('il camper', t_camper), ('fuori', t_fuori)] -%}
+        {{ l | rejectattr(1) | map(attribute=0) | join(', ') }}
+      testo: >-
+        {%- set l = [t_salotto, t_camera_ms, t_camera_anna, t_camera_luca, t_caverna, t_camper, t_fuori] | select | list -%}
+        {%- if l | count == 0 -%}Nessun sensore di temperatura risponde in questo momento.
+        {%- else -%}{{ l | join('. ') }}.{% if (muti | string | trim) not in ['', 'None'] %} Non rispondono i sensori di: {{ muti | trim }}.{% endif %}{%- endif -%}
+    sensor:
+      - name: "Locale temperature"
+        unique_id: locale_temperature
+        state: "{{ 'ok' if (testo | string).startswith('Nessun') == false else 'nessuno' }}"
+        attributes:
+          testo: "{{ testo }}"
+          salotto: "{{ t_salotto if t_salotto | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          camera_ms: "{{ t_camera_ms if t_camera_ms | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          camera_anna: "{{ t_camera_anna if t_camera_anna | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          camera_luca: "{{ t_camera_luca if t_camera_luca | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          caverna: "{{ t_caverna if t_caverna | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          camper: "{{ t_camper if t_camper | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          fuori: "{{ t_fuori if t_fuori | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+
+  # Energia: ogni 2 minuti e all'avvio. Totale casa (Totale_Assorbimento_W), fotovoltaico (Pro3EM FV, valore assoluto) e carichi sopra 50 watt.
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/2"
+      - trigger: homeassistant
+        event: start
+    variables:
+      consumo: "{{ states('sensor.totale_assorbimento_w') | float(-1) }}"
+      fv: "{{ states('sensor.pro3em_fv_total_active_power') | float(0) | abs }}"
+      carichi: >-
+        {%- set l = [('PC KK', 'sensor.plus2pm_pc_switch_0_power'), ('monitor del PC KK', 'sensor.plus2pm_pc_switch_1_power'), ('PC NAS', 'sensor.plus2pm_rack_switch_0_power'), ('switch di rete', 'sensor.plus2pm_rack_switch_1_power'), ('lavatrice', 'sensor.plus1pm_lavatrice_switch_0_power'), ('asciugatrice', 'sensor.plus1pm_asciugatrice_switch_0_power'), ('deumidificatore', 'sensor.inspelning_deumidificatore_potenza'), ('lavastoviglie', 'sensor.plus1pm_lavastoviglie_switch_0_power'), ('stampante 3D', 'sensor.bambu_p1s_power')] -%}
+        {%- set ns = namespace(t=[]) -%}
+        {%- for n, e in l if states(e) | float(0) > 50 -%}{%- set ns.t = ns.t + [{'n': n, 'w': states(e) | float(0)}] -%}{%- endfor -%}
+        {%- for x in ns.t | sort(attribute='w', reverse=true) -%}{{ x.n }} {{ x.w | round(0) | int }} watt{{ ', ' if not loop.last else '' }}{%- endfor -%}
+      testo_en: >-
+        {%- if consumo < 0 -%}Non riesco a leggere il consumo di casa in questo momento.
+        {%- else -%}In questo momento la casa assorbe {% if consumo >= 1000 %}{{ (consumo / 1000) | round(2) | string | replace('.', ',') }} chilowatt{% else %}{{ consumo | round(0) | int }} watt{% endif %}.
+        {%- if fv > 20 %} Il fotovoltaico produce {% if fv >= 1000 %}{{ (fv / 1000) | round(2) | string | replace('.', ',') }} chilowatt{% else %}{{ fv | round(0) | int }} watt{% endif %}.{% else %} Il fotovoltaico è praticamente fermo, {{ fv | round(0) | int }} watt.{% endif %}
+        {%- if carichi | string | trim not in ['', 'None'] %} I consumi maggiori sono: {{ carichi }}.{% endif -%}
+        {%- endif -%}
+    sensor:
+      - name: "Locale energia"
+        unique_id: locale_energia
+        state: "{{ 'ok' if consumo >= 0 else 'nessuno' }}"
+        attributes:
+          testo: "{{ testo_en }}"
+          consumo_w: "{{ consumo }}"
+          fotovoltaico_w: "{{ fv }}"
+
+  # NAS Synology (sensori "MAGAZZINO ..."): ogni 10 minuti e all'avvio. Spazio libero dei volumi, stato e temperatura dei dischi.
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/10"
+      - trigger: homeassistant
+        event: start
+    variables:
+      testo_nas: >-
+        {%- set vols = [('1', 'sensor.magazzino_used_space_2', 'sensor.magazzino_volume_used_2'), ('2', 'sensor.magazzino_used_space', 'sensor.magazzino_volume_used'), ('3', 'sensor.magazzino_volume_3_spazio_utilizzato', 'sensor.magazzino_volume_3_volume_utilizzato')] -%}
+        {%- set ns = namespace(v=[], problemi=[], tmin=100, tmax=0, nmax='', n_dischi=0) -%}
+        {%- for n, u, p in vols if states(u) | is_number and states(p) | float(0) > 0 -%}
+        {%- set usato = states(u) | float(0) -%}
+        {%- set tot = usato / (states(p) | float(0) / 100) -%}
+        {%- set ns.v = ns.v + ['volume ' ~ n ~ ' ' ~ ((tot - usato) | round(1) | string | replace('.', ',')) ~ ' terabyte liberi su ' ~ (tot | round(1) | string | replace('.', ','))] -%}
+        {%- endfor -%}
+        {%- for s in states.sensor if s.entity_id.startswith('sensor.magazzino') and ('(Drive' in s.name or '(Volume' in s.name) and s.name.endswith('Stato') and s.state not in ['normal', 'unavailable', 'unknown'] -%}
+        {%- set ns.problemi = ns.problemi + [s.name | replace('MAGAZZINO ', '') | replace('(', '') | replace(')', '') ~ ' è ' ~ s.state] -%}
+        {%- endfor -%}
+        {%- for s in states.binary_sensor if s.entity_id.startswith('binary_sensor.magazzino') and s.state == 'on' -%}
+        {%- set ns.problemi = ns.problemi + [s.name | replace('MAGAZZINO ', '')] -%}
+        {%- endfor -%}
+        {%- for s in states.sensor if s.entity_id.startswith('sensor.magazzino') and 'Drive' in s.name and s.name.endswith('Temperatura') and s.state | is_number -%}
+        {%- set t = s.state | float(0) -%}
+        {%- set ns.n_dischi = ns.n_dischi + 1 -%}
+        {%- if t < ns.tmin -%}{%- set ns.tmin = t -%}{%- endif -%}
+        {%- if t > ns.tmax -%}{%- set ns.tmax = t -%}{%- set ns.nmax = s.name | replace('MAGAZZINO ', '') | replace('(', '') | replace(')', '') | replace(' Temperatura', '') -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if ns.v | count == 0 and ns.n_dischi == 0 -%}Non riesco a leggere il NAS in questo momento.
+        {%- else -%}
+        {%- if ns.problemi | count > 0 -%}Attenzione, sul NAS ci sono segnalazioni: {{ ns.problemi[:5] | join('; ') }}.
+        {%- else -%}Il NAS è a posto, dischi e volumi normali.
+        {%- endif -%}
+        {%- if ns.v | count > 0 %} Spazio: {{ ns.v | join('; ') }}.{% endif -%}
+        {%- if ns.n_dischi > 0 %} Dischi da {{ ns.tmin | round(0) | int }} a {{ ns.tmax | round(0) | int }} gradi, il più caldo è {{ ns.nmax }}.{% endif -%}
+        {%- if states('sensor.magazzino_temperature_7') | is_number %} Il NAS è a {{ states('sensor.magazzino_temperature_7') | float(0) | round(0) | int }} gradi.{% endif -%}
+        {%- if states('sensor.magazzino_cpu_utilization_total') | is_number %} Processore al {{ states('sensor.magazzino_cpu_utilization_total') | float(0) | round(0) | int }} per cento, memoria al {{ states('sensor.magazzino_memory_usage_real') | float(0) | round(0) | int }}.{% endif -%}
+        {%- endif -%}
+    sensor:
+      - name: "Locale NAS"
+        unique_id: locale_nas
+        state: "{{ 'ok' if not (testo_nas | string).startswith('Non riesco') else 'nessuno' }}"
+        attributes:
+          testo: "{{ testo_nas }}"
+
+intent_script:
+  CasaMeteoAdesso:
+    speech:
+      text: >-
+        {%- set s = 'sensor.locale_meteo' -%}
+        {%- if states(s) != 'ok' -%}
+        Non riesco a leggere il meteo in questo momento.
+        {%- else -%}
+        {%- set t = state_attr(s, 'temperatura_fuori') -%}
+        {%- set v = state_attr(s, 'vento_ms') | float(0) -%}
+        {%- set vt = 'calmo' if v < 1 else ('leggero' if v < 4 else ('moderato' if v < 8 else 'forte')) -%}
+        {%- set mx = state_attr(s, 'oggi_max') -%}
+        {%- set mn = state_attr(s, 'oggi_min') -%}
+        {%- set pv = state_attr(s, 'oggi_pioggia') | float(0) -%}
+        {%- set pc = state_attr(s, 'pioggia_oggi') | float(0) -%}
+        {%- if t is not none -%}Adesso fuori ci sono {{ t | float(0) | round(0) | int }} gradi, il tempo è {{ state_attr(s, 'condizione_ora') }} e il vento è {{ vt }}.{%- else -%}Adesso il tempo è {{ state_attr(s, 'condizione_ora') }} e il vento è {{ vt }}.{%- endif -%}
+        {%- if mx is not none %} Oggi la massima è di {{ mx | float(0) | round(0) | int }} gradi{% if mn is not none %} e la minima di {{ mn | float(0) | round(0) | int }}{% endif %}{% if pv > 0 %}, con circa {{ pv | round(0) | int }} millimetri di pioggia previsti{% endif %}.{% if pc > 0 %} Finora sono già caduti {{ pc | round(1) | string | replace('.', ',') }} millimetri.{% endif %}{%- endif -%}
+        {%- endif -%}
+
+  CasaMeteoDomani:
+    speech:
+      text: >-
+        {%- set s = 'sensor.locale_meteo' -%}
+        {%- set mx = state_attr(s, 'domani_max') -%}
+        {%- if states(s) != 'ok' or mx is none -%}
+        Non ho le previsioni di domani in questo momento.
+        {%- else -%}
+        {%- set mn = state_attr(s, 'domani_min') -%}
+        {%- set pv = state_attr(s, 'domani_pioggia') | float(0) -%}
+        Domani il tempo sarà {{ state_attr(s, 'domani_condizione') }}. La massima sarà di {{ mx | float(0) | round(0) | int }} gradi{% if mn is not none %} e la minima di {{ mn | float(0) | round(0) | int }}{% endif %}{% if pv > 0 %}, con circa {{ pv | round(0) | int }} millimetri di pioggia previsti{% else %}, senza pioggia prevista{% endif %}.
+        {%- endif -%}
+
+  CasaStampaStato:
+    speech:
+      text: >-
+        {%- set s = 'sensor.locale_stampante' -%}
+        {%- set st = states(s) -%}
+        {%- if st in ['unavailable', 'unknown'] -%}
+        Non riesco a leggere lo stato della stampante in questo momento.
+        {%- elif not state_attr(s, 'connected') -%}
+        La stampante non è connessa. L'ultimo stato noto è {{ st | lower }}.
+        {%- else -%}
+        {%- set p = state_attr(s, 'percent') | float(0) | round(0) | int -%}
+        {%- set r = state_attr(s, 'remaining_min') | int(0) -%}
+        {%- set h = r // 60 -%}
+        {%- set mi = r % 60 -%}
+        {%- set nome = (state_attr(s, 'subtask_name') or 'senza nome') | replace('.gcode.3mf', '') | replace('.3mf', '') | replace('.stl', '') | replace('_', ' ') | replace('-', ' ') -%}
+        {%- set nz = state_attr(s, 'nozzle_temp') | float(0) | round(0) | int -%}
+        {%- set bd = state_attr(s, 'bed_temp') | float(0) | round(0) | int -%}
+        {%- if st == 'RUNNING' -%}
+        Sta stampando {{ nome }}, è al {{ p }} per cento e mancano {% if h > 0 %}{{ h }} {{ 'ora' if h == 1 else 'ore' }} e {% endif %}{{ mi }} {{ 'minuto' if mi == 1 else 'minuti' }}. L'ugello è a {{ nz }} gradi e il piatto a {{ bd }}.
+        {%- elif st == 'PAUSE' -%}
+        La stampa di {{ nome }} è in pausa al {{ p }} per cento. L'ugello è a {{ nz }} gradi e il piatto a {{ bd }}.
+        {%- elif st in ['PREPARE', 'SLICING', 'INIT'] -%}
+        La stampante si sta preparando a stampare {{ nome }}. L'ugello è a {{ nz }} gradi e il piatto a {{ bd }}.
+        {%- elif st == 'FINISH' -%}
+        L'ultima stampa, {{ nome }}, è finita. La stampante è ferma, ugello a {{ nz }} gradi e piatto a {{ bd }}.
+        {%- elif st == 'FAILED' -%}
+        L'ultima stampa, {{ nome }}, è fallita. La stampante è ferma, ugello a {{ nz }} gradi e piatto a {{ bd }}.
+        {%- else -%}
+        La stampante è ferma e non sta stampando. L'ugello è a {{ nz }} gradi e il piatto a {{ bd }}.
+        {%- endif -%}
+        {%- endif -%}
+
+  CasaStampaAccendi:
+    action:
+      - variables:
+          gia: "{{ is_state('switch.bambu_p1s', 'on') }}"
+          esito: "{{ 'La presa della stampante è già accesa.' if gia else 'Ok, ho acceso la presa della stampante. Tra un minuto sarà pronta.' }}"
+      - if: "{{ not gia }}"
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.bambu_p1s
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Ok, ho acceso la presa della stampante.') }}"
+
+  CasaStampaSpegni:
+    action:
+      - action: rest_command.filamenti_printers
+        response_variable: resp
+        continue_on_error: true
+      - variables:
+          p: "{{ resp.content[0] if (resp is defined and resp.content) else none }}"
+          live: "{{ p is not none and p.connected }}"
+          stato: "{{ p.gcode_state if p is not none else '' }}"
+          ugello: "{{ p.nozzle_temp | float(0) if p is not none else 0 }}"
+          presa_accesa: "{{ is_state('switch.bambu_p1s', 'on') }}"
+          occupata: "{{ live and (stato in ['RUNNING','PAUSE','PREPARE','SLICING'] or ugello > 50) }}"
+          irraggiungibile: "{{ presa_accesa and not live }}"
+          bloccato: "{{ occupata or irraggiungibile }}"
+          esito: >-
+            {% if not presa_accesa %}La presa della stampante è già spenta.
+            {% elif occupata %}Rifiutato: la stampante sta stampando o l'ugello è ancora caldo, circa {{ ugello | round(0) | int }} gradi. Non spengo la presa.
+            {% elif irraggiungibile %}Rifiutato: non riesco a sapere lo stato della stampante, per sicurezza non spengo la presa.
+            {% else %}Fatto, ho spento la presa della stampante.{% endif %}
+      - if: "{{ presa_accesa and not bloccato }}"
+        then:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.bambu_p1s
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non sono sicuro che sia stato eseguito, controlla la presa della stampante.') }}"
+
+  CasaRadio:
+    action:
+      - variables:
+          urls: "{{ {'rete_uno':'https://stream.srg-ssr.ch/m/reteuno/mp3_128','rete_due':'https://stream.srg-ssr.ch/m/retedue/mp3_128','rete_tre':'https://stream.srg-ssr.ch/m/retetre/mp3_128','rtl_1025':'https://streamingv2.shoutcast.com/rtl-1025'} }}"
+          players: "{{ {'denon':'media_player.denon_avr_x2600h','tv_sala':'media_player.lg_sala_oled65g36la'} }}"
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ players[lettore] }}"
+        data:
+          media_content_id: "{{ urls[stazione] }}"
+          media_content_type: music
+    speech:
+      text: >-
+        Ok, metto {{ {'rete_uno':'Rete Uno','rete_due':'Rete Due','rete_tre':'Rete Tre','rtl_1025':'RTL 102 e 5'}[stazione] }} {{ 'sul Denon' if lettore == 'denon' else 'sulla TV' }}.
+
+  CasaRadioStop:
+    action:
+      - action: media_player.media_stop
+        target:
+          entity_id: "{{ {'denon':'media_player.denon_avr_x2600h','tv_sala':'media_player.lg_sala_oled65g36la'}[lettore] }}"
+        continue_on_error: true
+    speech:
+      text: "Ok, ho fermato la radio {{ 'sul Denon' if lettore == 'denon' else 'sulla TV' }}."
+
+  CasaFilamentoTotale:
+    speech:
+      text: >-
+        {%- set g = states('sensor.locale_filamento_totale') | float(-1) -%}
+        {%- if g < 0 -%}
+        Non riesco a leggere il magazzino filamenti in questo momento.
+        {%- else -%}
+        {%- set n = states('sensor.locale_bobine') | int(0) -%}
+        {%- set q = states('sensor.locale_bobine_quasi_finite') | int(0) -%}
+        Hai {{ n }} {{ 'bobina' if n == 1 else 'bobine' }} per un totale di {% if g >= 1000 %}{{ (g / 1000) | round(1) | string | replace('.', ',') }} chili{% else %}{{ g | round(0) | int }} grammi{% endif %} di filamento.
+        {%- if q > 0 %} {{ q }} {{ 'sta' if q == 1 else 'stanno' }} per finire, sotto i 200 grammi.{% else %} Nessuna bobina sta per finire.{% endif -%}
+        {%- endif -%}
+
+  CasaUltimaStampa:
+    speech:
+      text: >-
+        {%- set s = 'sensor.locale_ultima_stampa' -%}
+        {%- if states(s) in ['unavailable', 'unknown'] -%}
+        Non riesco a leggere lo storico delle stampe in questo momento.
+        {%- else -%}
+        {%- set nome = (state_attr(s, 'project_name') or state_attr(s, 'subtask_name') or 'senza nome') | replace('.gcode.3mf', '') | replace('.3mf', '') | replace('.stl', '') | replace('_', ' ') | replace('-', ' ') -%}
+        {%- set mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'] -%}
+        {%- set fa = state_attr(s, 'finished_at') -%}
+        {%- set stato = {'completed':'completata','failed':'fallita','cancelled':'annullata','running':'in corso'}.get(states(s), states(s)) -%}
+        {%- set fil = state_attr(s, 'filaments') or [] -%}
+        {%- set gr = fil | map(attribute='grams_charged') | map('float', 0) | sum | round(0) | int -%}
+        L'ultima stampa è {{ nome }}, {{ stato }}
+        {%- if fa %} il {{ as_timestamp(fa) | timestamp_custom('%-d', true) }} {{ mesi[(as_timestamp(fa) | timestamp_custom('%m', true) | int) - 1] }} alle {{ as_timestamp(fa) | timestamp_custom('%-H', true) }} e {{ as_timestamp(fa) | timestamp_custom('%M', true) }}{% endif -%}
+        .{% if gr > 0 %} Ha usato circa {{ gr }} grammi{% if fil | count > 0 and fil[0].material %} di {{ fil[0].material }}{% endif %}.{% endif %}
+        {%- endif -%}
+
+  CasaBriefing:
+    action:
+      - action: rest_command.assistente_briefing
+        response_variable: r
+        continue_on_error: true
+      - variables:
+          esito: "{{ r.content.text if (r is defined and r.content is defined and r.content.text is defined) else 'Non riesco a preparare il briefing in questo momento.' }}"
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non riesco a preparare il briefing in questo momento.') }}"
+
+  CasaRassegnaRsi:
+    action:
+      - action: rest_command.assistente_rsi
+        data:
+          tipo: "{{ tipo_notizie | default('info') }}"
+        response_variable: r
+        continue_on_error: true
+      - variables:
+          esito: "{{ r.content.text if (r is defined and r.content is defined and r.content.text is defined) else 'Non riesco a leggere le notizie in questo momento.' }}"
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non riesco a leggere le notizie in questo momento.') }}"
+
+  CasaCinema:
+    action:
+      - action: script.casa_modalita_cinema
+    speech:
+      text: "Ok, modalità cinema: luci soffuse, TV e Denon accesi."
+
+  CasaEsciDiCasa:
+    action:
+      - action: script.casa_esco_di_casa
+        data:
+          robot: false
+    speech:
+      text: "Ok, spengo luci e media in tutta la casa. La stampante 3D non viene toccata."
+
+  CasaEsciDiCasaRobot:
+    action:
+      - action: script.casa_esco_di_casa
+        data:
+          robot: true
+    speech:
+      text: "Ok, spengo luci e media e faccio partire l'aspirapolvere. La stampante 3D non viene toccata."
+
+  CasaAspiraStanza:
+    action:
+      - variables:
+          lava: "{{ (modo | default('aspira')) == 'lava' }}"
+          nome: >-
+            {{ {"cucina": "la cucina", "pranzo": "la sala da pranzo", "sala": "il salotto", "atrio": "l'atrio"}[stanza] }}
+          problema: >-
+            {% if lava and states('sensor.xiaomi_robot_vacuum_x20_mop_pad') != 'installed' %}Non posso lavare: il panno non risulta montato sul robot.{% elif lava and states('sensor.xiaomi_robot_vacuum_x20_low_water_warning') != 'no_warning' %}Non posso lavare: controlla l'acqua nel serbatoio del robot.{% endif %}
+          esito: >-
+            {% if (problema | string | trim) not in ['', 'None'] %}{{ problema | trim }}{% elif lava %}Ok, faccio lavare {{ nome }} all'aspirapolvere: aspira e lava insieme.{% else %}Ok, faccio pulire {{ nome }} all'aspirapolvere, solo spazzole.{% endif %}
+      - if: "{{ (problema | string | trim) in ['', 'None'] }}"
+        then:
+          - action: script.casa_aspira_stanza
+            data:
+              stanza: "{{ stanza }}"
+              modo: "{{ 'lava' if lava else 'aspira' }}"
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non sono sicuro che sia partito, controlla il robot.') }}"
+
+  CasaRobotBase:
+    action:
+      - action: vacuum.return_to_base
+        target:
+          entity_id: vacuum.xiaomi_robot_vacuum_x20
+        continue_on_error: true
+    speech:
+      text: "Ok, mando l'aspirapolvere alla base."
+
+  CasaRobotStart:
+    action:
+      - action: select.select_option
+        target:
+          entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+        data:
+          option: sweeping
+        continue_on_error: true
+      - delay: "00:00:02"
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.xiaomi_robot_vacuum_x20
+        continue_on_error: true
+    speech:
+      text: "Ok, faccio partire l'aspirapolvere in solo spazzole."
+
+  CasaRobotPausa:
+    action:
+      - action: vacuum.pause
+        target:
+          entity_id: vacuum.xiaomi_robot_vacuum_x20
+        continue_on_error: true
+    speech:
+      text: "Ok, ho messo in pausa l'aspirapolvere."
+
+  CasaCambio:
+    action:
+      - action: rest_command.assistente_cambio
+        data:
+          importo: "{{ importo | default(1) }}"
+          da: "{{ da | default('CHF') }}"
+        response_variable: r
+        continue_on_error: true
+      - variables:
+          esito: "{{ r.content.text if (r is defined and r.content is defined and r.content.text is defined) else 'Non riesco a leggere il cambio in questo momento.' }}"
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non riesco a leggere il cambio in questo momento.') }}"
+
+  CasaFestivo:
+    action:
+      - action: rest_command.assistente_festivi
+        data:
+          domanda: "{{ (quando_festa | default('')) ~ ' ' ~ (festa | default('')) }}"
+        response_variable: r
+        continue_on_error: true
+      - variables:
+          esito: "{{ r.content.text if (r is defined and r.content is defined and r.content.text is defined) else 'Non riesco a controllare le festività in questo momento.' }}"
+      - stop: ""
+        response_variable: esito
+    speech:
+      text: "{{ action_response | default('Non riesco a controllare le festività in questo momento.') }}"
+
+  CasaBatterie:
+    speech:
+      text: "{{ state_attr('sensor.locale_batterie', 'testo') or 'Non riesco a controllare le batterie in questo momento.' }}"
+
+  CasaTemperature:
+    speech:
+      text: >-
+        {%- set s = 'sensor.locale_temperature' -%}
+        {%- if states(s) in ['unavailable', 'unknown'] -%}Non riesco a leggere le temperature in questo momento.
+        {%- elif ambiente is defined and ambiente != '' -%}{{ state_attr(s, ambiente) or 'Non ho il dato di questa stanza.' }}
+        {%- else -%}{{ state_attr(s, 'testo') }}
+        {%- endif -%}
+
+  CasaEnergia:
+    speech:
+      text: "{{ state_attr('sensor.locale_energia', 'testo') or 'Non riesco a leggere i consumi in questo momento.' }}"
+
+  CasaNas:
+    speech:
+      text: "{{ state_attr('sensor.locale_nas', 'testo') or 'Non riesco a leggere il NAS in questo momento.' }}"
+
+script:
+  casa_modalita_cinema:
+    alias: "Casa: modalità cinema"
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.rgbw2_lampada, light.rgbw2_tv
+        data:
+          brightness_pct: 10
+        continue_on_error: true
+      - action: media_player.turn_on
+        target:
+          entity_id: media_player.lg_sala_oled65g36la
+        continue_on_error: true
+      - action: media_player.turn_on
+        target:
+          entity_id: media_player.denon_avr_x2600h_2
+        continue_on_error: true
+      - delay: "00:00:04"
+      - action: media_player.select_source
+        target:
+          entity_id: media_player.denon_avr_x2600h_2
+        data:
+          source: "TV Audio"
+        continue_on_error: true
+
+  casa_esco_di_casa:
+    alias: "Casa: esco di casa (tutto spento, stampante esclusa)"
+    mode: single
+    fields:
+      robot:
+        description: "true solo se l'utente chiede esplicitamente di far partire l'aspirapolvere"
+        default: false
+    sequence:
+      - action: light.turn_off
+        target:
+          entity_id: all
+        continue_on_error: true
+      - action: media_player.turn_off
+        target:
+          entity_id: all
+        continue_on_error: true
+      - if: "{{ robot | default(false) | bool(false) }}"
+        then:
+          - action: vacuum.start
+            target:
+              entity_id: vacuum.xiaomi_robot_vacuum_x20
+            continue_on_error: true
+
+  casa_aspira_stanza:
+    alias: "Casa: aspirapolvere in una stanza (aspira o lava)"
+    mode: single
+    fields:
+      stanza:
+        description: "cucina, pranzo, sala oppure atrio"
+      modo:
+        description: "aspira = solo spazzole (predefinito), lava = aspira e lava insieme"
+    sequence:
+      - variables:
+          segmenti: "{{ {'cucina': 1, 'pranzo': 4, 'sala': 6, 'atrio': 5} }}"
+          segmento: "{{ segmenti[stanza] | int(0) if stanza is defined else 0 }}"
+      - if: "{{ segmento > 0 }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+            data:
+              option: "{{ 'sweeping_and_mopping' if (modo | default('aspira')) == 'lava' else 'sweeping' }}"
+            continue_on_error: true
+          - delay: "00:00:02"
+          - action: dreame_vacuum.vacuum_clean_segment
+            data:
+              entity_id: vacuum.xiaomi_robot_vacuum_x20
+              segments: "{{ segmento }}"
+            continue_on_error: true

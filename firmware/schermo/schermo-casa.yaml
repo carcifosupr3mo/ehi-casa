@@ -1,0 +1,4233 @@
+substitutions:
+  name: schermo-casa
+  friendly_name: Schermo Casa
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: "y"
+      CONFIG_SPIRAM_RODATA: "y"
+psram:
+  mode: octal
+  speed: 80MHz
+logger:
+api:
+  actions:
+    - action: prossima_foto
+      then:
+        - component.update: foto
+        - light.turn_on:
+            id: back
+            brightness: 100%
+        - lvgl.page.show: page_standby
+        - script.execute: torna_standby
+    - action: mostra_pagina
+      variables:
+        pagina: string
+      then:
+        - light.turn_on:
+            id: back
+            brightness: 100%
+        - if:
+            condition:
+              lambda: 'return pagina == "casa";'
+            then:
+              - lvgl.page.show: page_home
+        - if:
+            condition:
+              lambda: 'return pagina == "pulizia";'
+            then:
+              - lvgl.page.show: page_pul
+        - if:
+            condition:
+              lambda: 'return pagina == "luci";'
+            then:
+              - lvgl.page.show: page_luci
+        - if:
+            condition:
+              lambda: 'return pagina == "meteo";'
+            then:
+              - lvgl.page.show: page_meteo
+        - if:
+            condition:
+              lambda: 'return pagina == "3d";'
+            then:
+              - lvgl.page.show: page_3d
+        - if:
+            condition:
+              lambda: 'return pagina == "musica";'
+            then:
+              - lvgl.page.show: page_mus
+        - if:
+            condition:
+              lambda: 'return pagina == "evento";'
+            then:
+              - lvgl.page.show: page_ev
+        - if:
+            condition:
+              lambda: 'return pagina == "temperature";'
+            then:
+              - lvgl.page.show: page_temp
+        - if:
+            condition:
+              lambda: 'return pagina == "notizie";'
+            then:
+              - lvgl.page.show: page_news
+        - script.execute: torna_standby
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+http_request:
+  timeout: 20s
+  verify_ssl: false
+json:
+globals:
+  - id: g_room
+    type: int
+    initial_value: '0'
+  - id: g_tab
+    type: int
+    initial_value: '0'
+time:
+  - platform: homeassistant
+    id: ha_time
+    timezone: Europe/Zurich
+    on_time_sync:
+      - script.execute: aggiorna_ora
+      - script.execute: aggiorna_evento
+    on_time:
+      - seconds: 0
+        then:
+          - script.execute: aggiorna_ora
+          - script.execute: aggiorna_evento
+i2c:
+  sda: GPIO19
+  scl: GPIO45
+spi:
+  clk_pin: GPIO48
+  mosi_pin: GPIO47
+output:
+  - platform: ledc
+    pin: GPIO38
+    id: bl_out
+light:
+  - platform: monochromatic
+    output: bl_out
+    id: back
+    name: Retroilluminazione
+    restore_mode: ALWAYS_ON
+display:
+  - platform: mipi_rgb
+    model: GUITION-4848S040
+    id: tft
+    update_interval: never
+    auto_clear_enabled: false
+touchscreen:
+  - platform: gt911
+    id: touch
+    address: 0x14
+    transform:
+      mirror_x: true
+      mirror_y: true
+    on_touch:
+      - if:
+          condition:
+            lambda: 'return 0.7f > id(back).current_values.get_brightness();'
+          then:
+            - lvgl.page.show: page_home
+            - script.execute: sblocca
+      - light.turn_on:
+          id: back
+          brightness: 100%
+online_image:
+  - id: foto
+    url: http://192.168.x.210:8096/foto.jpg
+    format: JPEG
+    type: RGB565
+    update_interval: never
+    on_download_finished:
+      - lvgl.image.update:
+          id: img_foto
+          src: foto
+  - id: mappa
+    url: http://192.168.x.210:8097/mappa.jpg
+    format: JPEG
+    type: RGB565
+    update_interval: never
+    on_download_finished:
+      - lvgl.image.update:
+          id: img_map
+          src: mappa
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lvgl.is_idle:
+              timeout: 55s
+          then:
+            - component.update: foto
+  - interval: 6s
+    then:
+      - if:
+          condition:
+            and:
+              - lvgl.page.is_showing: page_pul
+              - lambda: 'return id(g_tab)==1;'
+          then:
+            - component.update: mappa
+  - interval: 10min
+    then:
+      - script.execute: carica_news
+script:
+  - id: torna_standby
+    mode: restart
+    then:
+      - delay: 45s
+      - if:
+          condition:
+            lvgl.is_idle:
+              timeout: 40s
+          then:
+            - component.update: foto
+            - lvgl.page.show: page_standby
+            - light.turn_on:
+                id: back
+                brightness: 40%
+  - id: sblocca
+    mode: restart
+    then:
+      - lvgl.widget.show: blocker
+      - delay: 2s
+      - lvgl.widget.hide: blocker
+  - id: carica_news
+    then:
+      - http_request.get:
+          url: http://192.168.x.210:8097/news.json
+          capture_response: true
+          on_response:
+            then:
+              - lambda: |-
+                  json::parse_json(body, [](JsonObject root) -> bool {
+                    const char* t = root["t"] | "";
+                    const char* s = root["s"] | "";
+                    lv_label_set_text(id(lbl_n_tit), t);
+                    lv_label_set_text(id(lbl_n_sub), s);
+                    lv_obj_t* LN[5] = { id(lbl_nw_0), id(lbl_nw_1), id(lbl_nw_2), id(lbl_nw_3), id(lbl_nw_4) };
+                    lv_obj_t* LS[5] = { id(lbl_sp_0), id(lbl_sp_1), id(lbl_sp_2), id(lbl_sp_3), id(lbl_sp_4) };
+                    JsonArray an = root["n"]; JsonArray as = root["sp"];
+                    for(int i=0;i<5;i++) {
+                      const char* a = (i < (int)an.size()) ? an[i].as<const char*>() : nullptr;
+                      const char* b = (i < (int)as.size()) ? as[i].as<const char*>() : nullptr;
+                      lv_label_set_text(LN[i], a ? a : "");
+                      lv_label_set_text(LS[i], b ? b : "");
+                    }
+                    return true;
+                  });
+  - id: aggiorna_evento
+    then:
+      - lvgl.label.update:
+          id: lbl_ev_tit
+          text: !lambda |-
+            std::string m = id(ts_ev_msg).state; if(m.empty()) return std::string("Nessun evento"); return m;
+      - lvgl.label.update:
+          id: lbl_ev_sub
+          text: !lambda |-
+            std::string s = id(ts_ev_start).state; std::string loc = id(ts_ev_loc).state;
+            if(s.size()<16) return std::string("");
+            std::string r = s.substr(11,5);
+            if(!loc.empty()) r += " - " + loc;
+            return r;
+      - lvgl.label.update:
+          id: lbl_ev_cap
+          text: !lambda |-
+            std::string s = id(ts_ev_start).state; auto now = id(ha_time).now();
+            if(s.size()<16 || !now.is_valid()) return std::string("");
+            int y,mo,d,h,mi; if(sscanf(s.c_str(),"%d-%d-%d %d:%d",&y,&mo,&d,&h,&mi)!=5) return std::string("");
+            struct tm tmv = {}; tmv.tm_year=y-1900; tmv.tm_mon=mo-1; tmv.tm_mday=d; tmv.tm_hour=h; tmv.tm_min=mi; tmv.tm_isdst=-1;
+            time_t t = mktime(&tmv); long diff = (long)(t - now.timestamp);
+            static char b[24];
+            if(diff < 0) return std::string("adesso");
+            long mins = diff/60;
+            if(mins < 60) { snprintf(b,sizeof(b),"tra %ld min",mins); return std::string(b); }
+            if(mins < 24*60) { snprintf(b,sizeof(b),"tra %ldh %02ld",mins/60,mins%60); return std::string(b); }
+            snprintf(b,sizeof(b),"%02d.%02d",d,mo); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_ev2_tit
+          text: !lambda |-
+            std::string m = id(ts_ev_msg).state; if(m.empty()) return std::string("Nessun evento in programma"); return m;
+      - lvgl.label.update:
+          id: lbl_ev2_sub
+          text: !lambda |-
+            std::string s = id(ts_ev_start).state; std::string loc = id(ts_ev_loc).state;
+            if(s.size()<16) return std::string("");
+            std::string r = s.substr(8,2) + "." + s.substr(5,2) + "." + s.substr(0,4) + " alle " + s.substr(11,5);
+            if(!loc.empty()) r += "\n" + loc;
+            return r;
+  - id: aggiorna_ora
+    then:
+      - lvgl.label.update:
+          id: lbl_sb_ora
+          text: !lambda |-
+            auto t=id(ha_time).now(); if(!t.is_valid()) return "--:--";
+            static char b[8]; snprintf(b,sizeof(b),"%02d:%02d",t.hour,t.minute); return b;
+      - lvgl.label.update:
+          id: lbl_home_ora
+          text: !lambda |-
+            auto t=id(ha_time).now(); if(!t.is_valid()) return "--:--";
+            static char b[8]; snprintf(b,sizeof(b),"%02d:%02d",t.hour,t.minute); return b;
+      - lvgl.label.update:
+          id: lbl_sb_data
+          text: !lambda |-
+            auto t=id(ha_time).now(); if(!t.is_valid()) return "";
+            static const char* gg[]={"Domenica","Lunedi","Martedi","Mercoledi","Giovedi","Venerdi","Sabato"};
+            static const char* mm[]={"gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"};
+            static char b[48]; snprintf(b,sizeof(b),"%s %d %s",gg[t.day_of_week-1],t.day_of_month,mm[t.month-1]); return b;
+      - lvgl.label.update:
+          id: lbl_home_data
+          text: !lambda |-
+            auto t=id(ha_time).now(); if(!t.is_valid()) return "";
+            static const char* gg[]={"DOMENICA","LUNEDI","MARTEDI","MERCOLEDI","GIOVEDI","VENERDI","SABATO"};
+            static const char* mm[]={"GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"};
+            static char b[48]; snprintf(b,sizeof(b),"%s %d %s",gg[t.day_of_week-1],t.day_of_month,mm[t.month-1]); return b;
+font:
+  - file: "gfonts://Montserrat@500"
+    id: t12
+    size: 12
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@400"
+    id: t13
+    size: 13
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t14
+    size: 14
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t16
+    size: 16
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t18
+    size: 18
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t20
+    size: 20
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t22
+    size: 22
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@600"
+    id: t24
+    size: 24
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@300"
+    id: t30
+    size: 30
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@300"
+    id: t34
+    size: 34
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@300"
+    id: t42
+    size: 42
+    bpp: 4
+    glyphs: ' !#$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°·àèéìòùÀÈÉÌÒÙ’«»–…²'
+  - file: "gfonts://Montserrat@200"
+    id: fclock
+    size: 72
+    bpp: 4
+    glyphs: '0123456789:'
+  - file: "gfonts://Montserrat@200"
+    id: big
+    size: 80
+    bpp: 4
+    glyphs: '0123456789.-°'
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_22
+    size: 22
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_24
+    size: 24
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_26
+    size: 26
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_32
+    size: 32
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_40
+    size: 40
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_56
+    size: 56
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi_96
+    size: 96
+    bpp: 4
+    glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
+sensor:
+  - platform: homeassistant
+    id: s_temp
+    entity_id: sensor.meteoswiss_at_0000_otl_temperature_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_h_temp
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_m_temp
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_umid
+    entity_id: sensor.meteoswiss_at_0000_otl_relative_humidity_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_m_umid
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+  - platform: homeassistant
+    id: s_vento
+    entity_id: sensor.meteoswiss_at_0000_otl_wind_speed_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_m_vento
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f km/h",x); return std::string(b);
+  - platform: homeassistant
+    id: s_press
+    entity_id: sensor.meteoswiss_at_0000_otl_air_pressure_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_m_press
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f",x); return std::string(b);
+  - platform: homeassistant
+    id: s_salotto
+    entity_id: sensor.timmerflotte_temp_hmd_sensor_temperatura
+    on_value:
+      - lvgl.label.update:
+          id: lbl_t_tit
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0 Salotto",x); return std::string(b);
+  - platform: homeassistant
+    id: s_caverna
+    entity_id: sensor.sensore_temperatura_esempio_temperature_p_2_1
+    on_value:
+      - lvgl.label.update:
+          id: lbl_t_sub
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"Caverna %.1f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_salotto2
+    entity_id: sensor.timmerflotte_temp_hmd_sensor_temperatura
+    on_value:
+      - lvgl.label.update:
+          id: lbl_t2_sal
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_caverna2
+    entity_id: sensor.sensore_temperatura_esempio_temperature_p_2_1
+    on_value:
+      - lvgl.label.update:
+          id: lbl_t2_cav
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_bat
+    entity_id: sensor.xiaomi_robot_vacuum_x20_battery_level
+    on_value:
+      - lvgl.label.update:
+          id: lbl_r_bat
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_pu_bat
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.arc.update:
+          id: arc_bat
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_area
+    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaned_area
+    on_value:
+      - lvgl.label.update:
+          id: lbl_pu_area
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f m2",x); return std::string(b);
+  - platform: homeassistant
+    id: s_ctime
+    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaning_time
+    on_value:
+      - lvgl.label.update:
+          id: lbl_pu_time
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f min",x); return std::string(b);
+  - platform: homeassistant
+    id: s_ccount
+    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaning_count
+    on_value:
+      - lvgl.label.update:
+          id: lbl_pu_cnt
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f pulizie totali",x); return std::string(b);
+  - platform: homeassistant
+    id: s_mn1
+    entity_id: sensor.xiaomi_robot_vacuum_x20_main_brush_left
+    on_value:
+      - lvgl.label.update:
+          id: lbl_mn_1
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_mn1
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_mn2
+    entity_id: sensor.xiaomi_robot_vacuum_x20_side_brush_left
+    on_value:
+      - lvgl.label.update:
+          id: lbl_mn_2
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_mn2
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_mn3
+    entity_id: sensor.xiaomi_robot_vacuum_x20_filter_left
+    on_value:
+      - lvgl.label.update:
+          id: lbl_mn_3
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_mn3
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_mn4
+    entity_id: sensor.xiaomi_robot_vacuum_x20_mop_pad_left
+    on_value:
+      - lvgl.label.update:
+          id: lbl_mn_4
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_mn4
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_prog
+    entity_id: sensor.p1s_SERIALE_print_progress
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_prog
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.arc.update:
+          id: arc_prog
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_noz
+    entity_id: sensor.p1s_SERIALE_nozzle_temperature
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_noz
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_bed
+    entity_id: sensor.p1s_SERIALE_bed_temperature
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_bed
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f\u00b0",x); return std::string(b);
+  - platform: homeassistant
+    id: s_rem
+    entity_id: sensor.p1s_SERIALE_remaining_time
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_rem
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); int m=(int)x; static char b[24]; snprintf(b,sizeof(b),"%dh %02dm",m/60,m%60); return std::string(b);
+  - platform: homeassistant
+    id: s_tot
+    entity_id: sensor.locale_filamento_totale
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_tot
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f g",x); return std::string(b);
+  - platform: homeassistant
+    id: s_t1
+    entity_id: sensor.p1s_SERIALE_ams_1_tray_1
+    attribute: remain
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_t1
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_t1
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_t2
+    entity_id: sensor.p1s_SERIALE_ams_1_tray_2
+    attribute: remain
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_t2
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_t2
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_t3
+    entity_id: sensor.p1s_SERIALE_ams_1_tray_3
+    attribute: remain
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_t3
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_t3
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_t4
+    entity_id: sensor.p1s_SERIALE_ams_1_tray_4
+    attribute: remain
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_t4
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
+      - lvgl.bar.update:
+          id: bar_t4
+          value: !lambda 'return isnan(x) ? 0 : (int)x;'
+  - platform: homeassistant
+    id: s_vol
+    entity_id: media_player.denon_avr_x2600h
+    attribute: volume_level
+    on_value:
+      - lvgl.label.update:
+          id: lbl_med_vol
+          text: !lambda |-
+            if(isnan(x)) return std::string("--"); static char b[16]; snprintf(b,sizeof(b),"%.0f",x*100); return std::string(b);
+      - lvgl.slider.update:
+          id: sl_vol
+          value: !lambda 'return isnan(x) ? 0 : (int)(x*100);'
+text_sensor:
+  - platform: homeassistant
+    id: ts_meteo
+    entity_id: weather.meteoswiss_at_0000_otl_weather_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_m_cond
+          text: !lambda |-
+            if(x=="sunny") return std::string("Soleggiato");
+            if(x=="clear-night") return std::string("Sereno");
+            if(x=="cloudy") return std::string("Nuvoloso");
+            if(x=="partlycloudy") return std::string("Parz. nuvoloso");
+            if(x=="rainy") return std::string("Pioggia");
+            if(x=="pouring") return std::string("Pioggia forte");
+            if(x=="snowy") return std::string("Neve");
+            if(x=="snowy-rainy") return std::string("Nevischio");
+            if(x=="fog") return std::string("Nebbia");
+            if(x=="hail") return std::string("Grandine");
+            if(x=="lightning") return std::string("Temporale");
+            if(x=="lightning-rainy") return std::string("Temporale");
+            if(x=="windy") return std::string("Ventoso");
+            if(x=="windy-variant") return std::string("Ventoso");
+            if(x=="exceptional") return std::string("Eccezionale");
+            return x;
+      - lvgl.label.update:
+          id: lbl_h_cond
+          text: !lambda |-
+            if(x=="sunny") return std::string("Soleggiato");
+            if(x=="clear-night") return std::string("Sereno");
+            if(x=="cloudy") return std::string("Nuvoloso");
+            if(x=="partlycloudy") return std::string("Parz. nuvoloso");
+            if(x=="rainy") return std::string("Pioggia");
+            if(x=="pouring") return std::string("Pioggia forte");
+            if(x=="snowy") return std::string("Neve");
+            if(x=="snowy-rainy") return std::string("Nevischio");
+            if(x=="fog") return std::string("Nebbia");
+            if(x=="hail") return std::string("Grandine");
+            if(x=="lightning") return std::string("Temporale");
+            if(x=="lightning-rainy") return std::string("Temporale");
+            if(x=="windy") return std::string("Ventoso");
+            if(x=="windy-variant") return std::string("Ventoso");
+            if(x=="exceptional") return std::string("Eccezionale");
+            return x;
+      - lvgl.label.update:
+          id: lbl_m_icon
+          text: !lambda |-
+            if(x=="sunny") return std::string("\U000F0599");
+            if(x=="clear-night") return std::string("\U000F0594");
+            if(x=="cloudy") return std::string("\U000F0590");
+            if(x=="partlycloudy") return std::string("\U000F0595");
+            if(x=="rainy") return std::string("\U000F0597");
+            if(x=="pouring") return std::string("\U000F0596");
+            if(x=="snowy") return std::string("\U000F0598");
+            if(x=="snowy-rainy") return std::string("\U000F067F");
+            if(x=="fog") return std::string("\U000F0591");
+            if(x=="hail") return std::string("\U000F0592");
+            if(x=="lightning") return std::string("\U000F0593");
+            if(x=="lightning-rainy") return std::string("\U000F067E");
+            if(x=="windy") return std::string("\U000F059D");
+            if(x=="windy-variant") return std::string("\U000F059D");
+            if(x=="exceptional") return std::string("\U000F0026");
+            return std::string("\U000F0595");
+      - lvgl.label.update:
+          id: lbl_h_icon
+          text: !lambda |-
+            if(x=="sunny") return std::string("\U000F0599");
+            if(x=="clear-night") return std::string("\U000F0594");
+            if(x=="cloudy") return std::string("\U000F0590");
+            if(x=="partlycloudy") return std::string("\U000F0595");
+            if(x=="rainy") return std::string("\U000F0597");
+            if(x=="pouring") return std::string("\U000F0596");
+            if(x=="snowy") return std::string("\U000F0598");
+            if(x=="snowy-rainy") return std::string("\U000F067F");
+            if(x=="fog") return std::string("\U000F0591");
+            if(x=="hail") return std::string("\U000F0592");
+            if(x=="lightning") return std::string("\U000F0593");
+            if(x=="lightning-rainy") return std::string("\U000F067E");
+            if(x=="windy") return std::string("\U000F059D");
+            if(x=="windy-variant") return std::string("\U000F059D");
+            if(x=="exceptional") return std::string("\U000F0026");
+            return std::string("\U000F0595");
+  - platform: homeassistant
+    id: ts_allerta
+    entity_id: sensor.meteoswiss_at_0000_otl_most_severe_weather_warning_at_0000
+    on_value:
+      - lvgl.label.update:
+          id: lbl_m_all
+          text: !lambda |-
+            if(x=="none" || x=="unknown" || x.empty()) return std::string("Nessuna allerta meteo");
+            return std::string("Allerta: ")+x;
+  - platform: homeassistant
+    id: ts_ev_msg
+    entity_id: calendar.principale
+    attribute: message
+    on_value:
+      - script.execute: aggiorna_evento
+  - platform: homeassistant
+    id: ts_ev_start
+    entity_id: calendar.principale
+    attribute: start_time
+    on_value:
+      - script.execute: aggiorna_evento
+  - platform: homeassistant
+    id: ts_ev_loc
+    entity_id: calendar.principale
+    attribute: location
+    on_value:
+      - script.execute: aggiorna_evento
+  - platform: homeassistant
+    id: ts_vac
+    entity_id: vacuum.xiaomi_robot_vacuum_x20
+    on_value:
+      - lvgl.label.update:
+          id: lbl_r_stato
+          text: !lambda |-
+            if(x=="docked") return std::string("In base");
+            if(x=="cleaning") return std::string("Sta pulendo");
+            if(x=="returning") return std::string("Torna alla base");
+            if(x=="paused") return std::string("In pausa");
+            if(x=="idle") return std::string("Fermo");
+            if(x=="error") return std::string("Errore");
+            return x;
+      - lvgl.label.update:
+          id: lbl_pu_stato
+          text: !lambda |-
+            if(x=="docked") return std::string("In base");
+            if(x=="cleaning") return std::string("Sta pulendo");
+            if(x=="returning") return std::string("Torna alla base");
+            if(x=="paused") return std::string("In pausa");
+            if(x=="idle") return std::string("Fermo");
+            if(x=="error") return std::string("Errore");
+            return x;
+  - platform: homeassistant
+    id: ts_room
+    entity_id: sensor.xiaomi_robot_vacuum_x20_current_room
+    on_value:
+      - lvgl.label.update:
+          id: lbl_pu_room
+          text: !lambda |-
+            return std::string("Stanza: ")+x;
+      - if:
+          condition:
+            lambda: 'return x == "Cucina";'
+          then:
+            - lvgl.widget.show: dot_1
+          else:
+            - lvgl.widget.hide: dot_1
+      - if:
+          condition:
+            lambda: 'return x == "WC";'
+          then:
+            - lvgl.widget.show: dot_2
+          else:
+            - lvgl.widget.hide: dot_2
+      - if:
+          condition:
+            lambda: 'return x == "Scale -1";'
+          then:
+            - lvgl.widget.show: dot_3
+          else:
+            - lvgl.widget.hide: dot_3
+      - if:
+          condition:
+            lambda: 'return x == "Pranzo";'
+          then:
+            - lvgl.widget.show: dot_4
+          else:
+            - lvgl.widget.hide: dot_4
+      - if:
+          condition:
+            lambda: 'return x == "Atrio";'
+          then:
+            - lvgl.widget.show: dot_5
+          else:
+            - lvgl.widget.hide: dot_5
+      - if:
+          condition:
+            lambda: 'return x == "Salotto";'
+          then:
+            - lvgl.widget.show: dot_6
+          else:
+            - lvgl.widget.hide: dot_6
+  - platform: homeassistant
+    id: ts_task
+    entity_id: sensor.p1s_SERIALE_task_name
+    on_value:
+      - lvgl.label.update:
+          id: lbl_p_task
+          text: !lambda |-
+            return x;
+  - platform: homeassistant
+    id: ts_titolo
+    entity_id: media_player.spotify_utente
+    attribute: media_title
+    on_value:
+      - lvgl.label.update:
+          id: lbl_med_tit
+          text: !lambda |-
+            return x;
+  - platform: homeassistant
+    id: ts_artista
+    entity_id: media_player.spotify_utente
+    attribute: media_artist
+    on_value:
+      - lvgl.label.update:
+          id: lbl_med_art
+          text: !lambda |-
+            return x;
+  - platform: homeassistant
+    id: ts_spot
+    entity_id: media_player.spotify_utente
+    on_value:
+      - lvgl.label.update:
+          id: lbl_med_play
+          text: !lambda |-
+            if(x=="playing") return std::string("\U000F03E4"); return std::string("\U000F040A");
+binary_sensor:
+  - platform: homeassistant
+    id: b_l_lampada
+    entity_id: light.rgbw2_lampada
+    on_state:
+      - lvgl.widget.update:
+          id: l_lampada
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_lampada
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_lampada
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_tv
+    entity_id: light.rgbw2_tv
+    on_state:
+      - lvgl.widget.update:
+          id: l_tv
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_tv
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_tv
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_libreria
+    entity_id: light.caverna_led_libreria
+    on_state:
+      - lvgl.widget.update:
+          id: l_libreria
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_libreria
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_libreria
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_letto
+    entity_id: light.luca_led_letto
+    on_state:
+      - lvgl.widget.update:
+          id: l_letto
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_letto
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_letto
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_scriv
+    entity_id: light.luca_led_scrivania
+    on_state:
+      - lvgl.widget.update:
+          id: l_scriv
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_scriv
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_scriv
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_albero
+    entity_id: light.twinkly_f72325_albero_black
+    on_state:
+      - lvgl.widget.update:
+          id: l_albero
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_albero
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_albero
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_entrata
+    entity_id: light.twinkly_58cc89_entrata
+    on_state:
+      - lvgl.widget.update:
+          id: l_entrata
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_entrata
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_entrata
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_l_natale
+    entity_id: light.natale
+    on_state:
+      - lvgl.widget.update:
+          id: l_natale
+          state:
+            checked: !lambda 'return x;'
+      - lvgl.label.update:
+          id: sub_l_natale
+          text: !lambda 'return std::string(x ? "Accesa" : "Spenta");'
+      - lvgl.label.update:
+          id: ic_l_natale
+          text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
+  - platform: homeassistant
+    id: b_online
+    entity_id: binary_sensor.p1s_SERIALE_online
+    on_state:
+      - lvgl.label.update:
+          id: lbl_p_stato
+          text: !lambda 'return std::string(x ? "Stampante accesa" : "Stampante spenta");'
+lvgl:
+  displays:
+    - tft
+  touchscreens:
+    - touch
+  bg_color: 0xF4F6FB
+  text_color: 0x101828
+  default_font: t16
+  on_idle:
+    timeout: 60s
+    then:
+      - component.update: foto
+      - lvgl.page.show: page_standby
+      - light.turn_on:
+          id: back
+          brightness: 40%
+  top_layer:
+    widgets:
+      - obj:
+          x: 0
+          y: 414
+          width: 480
+          height: 66
+          pad_all: 0
+          border_width: 0
+          scrollable: false
+          id: navbar
+          bg_color: 16777215
+          bg_opa: 94%
+          radius: 0
+          widgets:
+            - button:
+                x: 11
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_home
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_home
+                widgets:
+                  - label:
+                      text: "\U000F02DE"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "Home"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+            - button:
+                x: 88
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_pul
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_pul
+                widgets:
+                  - label:
+                      text: "\U000F070D"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "Pulizia"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+            - button:
+                x: 165
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_luci
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_luci
+                widgets:
+                  - label:
+                      text: "\U000F0335"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "Luci"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+            - button:
+                x: 242
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_met
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_meteo
+                widgets:
+                  - label:
+                      text: "\U000F0595"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "Meteo"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+            - button:
+                x: 319
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_3d
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_3d
+                widgets:
+                  - label:
+                      text: "\U000F042B"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "3D"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+            - button:
+                x: 396
+                y: 6
+                width: 72
+                height: 54
+                bg_color: 16777215
+                radius: 14
+                shadow_width: 0
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+                id: nav_mus
+                bg_opa: TRANSP
+                text_color: 0x667085
+                checked:
+                  bg_opa: COVER
+                  bg_color: 1054760
+                  text_color: 16777215
+                on_click:
+                  - lvgl.page.show: page_mus
+                widgets:
+                  - label:
+                      text: "\U000F075A"
+                      text_font: mdi_26
+                      x: 0
+                      y: 2
+                      align: top_mid
+                  - label:
+                      text: "Musica"
+                      text_font: t12
+                      x: 0
+                      y: -2
+                      align: bottom_mid
+      - obj:
+          x: 0
+          y: 0
+          width: 480
+          height: 480
+          pad_all: 0
+          border_width: 0
+          scrollable: false
+          id: blocker
+          bg_opa: TRANSP
+          hidden: true
+          clickable: true
+  pages:
+    - id: page_home
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: true
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            id: lbl_home_data
+            text: ""
+            text_font: t14
+            text_color: 0x667085
+            x: 24
+            y: 14
+        - label:
+            id: lbl_home_ora
+            text: "--:--"
+            text_font: fclock
+            text_color: 0x101828
+            x: 18
+            y: 30
+        - label:
+            id: lbl_h_icon
+            text: "\U000F0595"
+            text_font: mdi_56
+            text_color: 0xF59E0B
+            x: 330
+            y: 26
+        - label:
+            id: lbl_h_temp
+            text: "--"
+            text_font: t34
+            text_color: 0x101828
+            x: 392
+            y: 36
+        - label:
+            id: lbl_h_cond
+            text: "Città"
+            text_font: t14
+            text_color: 0x667085
+            x: 24
+            y: 128
+        - button:
+            x: 14
+            y: 158
+            width: 218
+            height: 120
+            bg_color: 16774084
+            radius: 22
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            on_click:
+              - lvgl.page.show: page_ev
+            widgets:
+              - obj:
+                  x: 14
+                  y: 12
+                  width: 36
+                  height: 36
+                  pad_all: 0
+                  border_width: 0
+                  scrollable: false
+                  bg_color: 16777215
+                  bg_opa: 70%
+                  radius: 18
+                  widgets:
+                    - label:
+                        text: "\U000F00ED"
+                        text_font: mdi_22
+                        text_color: 0xB88A00
+                        x: 0
+                        y: 0
+                        align: center
+              - label:
+                  id: lbl_ev_cap
+                  text: "Prossimo evento"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 58
+                  y: 22
+              - label:
+                  id: lbl_ev_tit
+                  text: "Nessun evento"
+                  text_font: t18
+                  text_color: 0x101828
+                  x: 16
+                  y: 56
+                  width: 190
+                  long_mode: DOT
+              - label:
+                  id: lbl_ev_sub
+                  text: ""
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 16
+                  y: 84
+                  width: 190
+                  long_mode: DOT
+        - button:
+            x: 248
+            y: 158
+            width: 218
+            height: 120
+            bg_color: 14478335
+            radius: 22
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            on_click:
+              - lvgl.page.show: page_temp
+            widgets:
+              - obj:
+                  x: 14
+                  y: 12
+                  width: 36
+                  height: 36
+                  pad_all: 0
+                  border_width: 0
+                  scrollable: false
+                  bg_color: 16777215
+                  bg_opa: 70%
+                  radius: 18
+                  widgets:
+                    - label:
+                        text: "\U000F050F"
+                        text_font: mdi_22
+                        text_color: 0x2F6FDB
+                        x: 0
+                        y: 0
+                        align: center
+              - label:
+                  text: "In casa"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 58
+                  y: 22
+              - label:
+                  id: lbl_t_tit
+                  text: "--"
+                  text_font: t22
+                  text_color: 0x101828
+                  x: 16
+                  y: 56
+              - label:
+                  id: lbl_t_sub
+                  text: "--"
+                  text_font: t14
+                  text_color: 0x667085
+                  x: 16
+                  y: 88
+        - button:
+            x: 14
+            y: 286
+            width: 218
+            height: 120
+            bg_color: 14546404
+            radius: 22
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            on_click:
+              - lvgl.page.show: page_news
+            widgets:
+              - obj:
+                  x: 14
+                  y: 12
+                  width: 36
+                  height: 36
+                  pad_all: 0
+                  border_width: 0
+                  scrollable: false
+                  bg_color: 16777215
+                  bg_opa: 70%
+                  radius: 18
+                  widgets:
+                    - label:
+                        text: "\U000F09B6"
+                        text_font: mdi_22
+                        text_color: 0x1E9E52
+                        x: 0
+                        y: 0
+                        align: center
+              - label:
+                  text: "Notizie Ticino"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 58
+                  y: 22
+              - label:
+                  id: lbl_n_tit
+                  text: "--"
+                  text_font: t14
+                  text_color: 0x101828
+                  x: 16
+                  y: 52
+                  width: 190
+                  long_mode: DOT
+                  height: 52
+              - label:
+                  id: lbl_n_sub
+                  text: ""
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 100
+                  width: 190
+                  long_mode: DOT
+        - button:
+            x: 248
+            y: 286
+            width: 218
+            height: 120
+            bg_color: 15392763
+            radius: 22
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            on_click:
+              - lvgl.page.show: page_pul
+            widgets:
+              - obj:
+                  x: 14
+                  y: 12
+                  width: 36
+                  height: 36
+                  pad_all: 0
+                  border_width: 0
+                  scrollable: false
+                  bg_color: 16777215
+                  bg_opa: 70%
+                  radius: 18
+                  widgets:
+                    - label:
+                        text: "\U000F070D"
+                        text_font: mdi_22
+                        text_color: 0x7A4DD8
+                        x: 0
+                        y: 0
+                        align: center
+              - label:
+                  text: "Aspirapolvere"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 58
+                  y: 22
+              - label:
+                  id: lbl_r_stato
+                  text: "--"
+                  text_font: t18
+                  text_color: 0x101828
+                  x: 16
+                  y: 56
+              - label:
+                  id: lbl_r_bat
+                  text: "--"
+                  text_font: t14
+                  text_color: 0x667085
+                  x: 16
+                  y: 86
+    - id: page_pul
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: true
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Pulizia"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - label:
+            id: lbl_pu_stato
+            text: "--"
+            text_font: t14
+            text_color: 0x667085
+            x: 300
+            y: 24
+            width: 160
+            text_align: RIGHT
+        - obj:
+            x: 14
+            y: 78
+            width: 452
+            height: 38
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            bg_color: 14936306
+            radius: 19
+            widgets:
+              - button:
+                  x: 4
+                  y: 4
+                  width: 222
+                  height: 30
+                  bg_color: 16777215
+                  radius: 15
+                  shadow_width: 0
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  id: tab_info
+                  bg_opa: TRANSP
+                  text_color: 0x667085
+                  checked:
+                    bg_opa: COVER
+                    bg_color: 1054760
+                    text_color: 16777215
+                  state:
+                    checked: true
+                  on_click:
+                    - lvgl.widget.show: cont_info
+                    - lvgl.widget.hide: cont_map
+                    - globals.set:
+                        id: g_tab
+                        value: '0'
+                    - lvgl.widget.update:
+                        id: tab_info
+                        state:
+                          checked: true
+                    - lvgl.widget.update:
+                        id: tab_map
+                        state:
+                          checked: false
+                  widgets:
+                    - label:
+                        text: "Info"
+                        text_font: t14
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 226
+                  y: 4
+                  width: 222
+                  height: 30
+                  bg_color: 16777215
+                  radius: 15
+                  shadow_width: 0
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  id: tab_map
+                  bg_opa: TRANSP
+                  text_color: 0x667085
+                  checked:
+                    bg_opa: COVER
+                    bg_color: 1054760
+                    text_color: 16777215
+                  on_click:
+                    - lvgl.widget.show: cont_map
+                    - lvgl.widget.hide: cont_info
+                    - globals.set:
+                        id: g_tab
+                        value: '1'
+                    - lvgl.widget.update:
+                        id: tab_map
+                        state:
+                          checked: true
+                    - lvgl.widget.update:
+                        id: tab_info
+                        state:
+                          checked: false
+                    - component.update: mappa
+                  widgets:
+                    - label:
+                        text: "Mappa"
+                        text_font: t14
+                        x: 0
+                        y: 0
+                        align: center
+        - obj:
+            x: 0
+            y: 126
+            width: 480
+            height: 288
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            id: cont_info
+            bg_opa: TRANSP
+            clickable: false
+            widgets:
+              - obj:
+                  x: 14
+                  y: 0
+                  width: 452
+                  height: 130
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 20
+                  shadow_width: 20
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - arc:
+                        id: arc_bat
+                        x: 14
+                        y: 14
+                        width: 100
+                        height: 100
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        rotation: 270
+                        start_angle: 0
+                        end_angle: 360
+                        adjustable: false
+                        arc_color: 14936306
+                        arc_width: 10
+                        indicator:
+                          arc_color: 2278750
+                          arc_width: 10
+                        knob:
+                          bg_opa: TRANSP
+                          pad_all: 0
+                    - label:
+                        id: lbl_pu_bat
+                        text: "--"
+                        text_font: t22
+                        text_color: 0x101828
+                        x: 14
+                        y: 52
+                        width: 100
+                        text_align: CENTER
+                    - label:
+                        text: "Ultima pulizia"
+                        text_font: t12
+                        text_color: 0x667085
+                        x: 140
+                        y: 16
+                    - label:
+                        id: lbl_pu_area
+                        text: "--"
+                        text_font: t24
+                        text_color: 0x101828
+                        x: 140
+                        y: 36
+                    - label:
+                        id: lbl_pu_time
+                        text: "--"
+                        text_font: t16
+                        text_color: 0x101828
+                        x: 140
+                        y: 70
+                    - label:
+                        id: lbl_pu_cnt
+                        text: "--"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 140
+                        y: 98
+              - obj:
+                  x: 14
+                  y: 142
+                  width: 452
+                  height: 142
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 20
+                  shadow_width: 20
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        text: "Spazzola principale"
+                        text_font: t13
+                        text_color: 0x101828
+                        x: 16
+                        y: 12
+                    - label:
+                        text: "Spazzola laterale"
+                        text_font: t13
+                        text_color: 0x101828
+                        x: 16
+                        y: 43
+                    - label:
+                        text: "Filtro"
+                        text_font: t13
+                        text_color: 0x101828
+                        x: 16
+                        y: 74
+                    - label:
+                        text: "Panno mocio"
+                        text_font: t13
+                        text_color: 0x101828
+                        x: 16
+                        y: 105
+                    - bar:
+                        id: bar_mn1
+                        x: 190
+                        y: 17
+                        width: 200
+                        height: 10
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 14936306
+                        radius: 5
+                        indicator:
+                          bg_color: 3900150
+                          radius: 5
+                    - label:
+                        id: lbl_mn_1
+                        text: "--"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 404
+                        y: 12
+                        width: 34
+                        text_align: RIGHT
+                    - bar:
+                        id: bar_mn2
+                        x: 190
+                        y: 48
+                        width: 200
+                        height: 10
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 14936306
+                        radius: 5
+                        indicator:
+                          bg_color: 3900150
+                          radius: 5
+                    - label:
+                        id: lbl_mn_2
+                        text: "--"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 404
+                        y: 43
+                        width: 34
+                        text_align: RIGHT
+                    - bar:
+                        id: bar_mn3
+                        x: 190
+                        y: 79
+                        width: 200
+                        height: 10
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 14936306
+                        radius: 5
+                        indicator:
+                          bg_color: 3900150
+                          radius: 5
+                    - label:
+                        id: lbl_mn_3
+                        text: "--"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 404
+                        y: 74
+                        width: 34
+                        text_align: RIGHT
+                    - bar:
+                        id: bar_mn4
+                        x: 190
+                        y: 110
+                        width: 200
+                        height: 10
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 14936306
+                        radius: 5
+                        indicator:
+                          bg_color: 3900150
+                          radius: 5
+                    - label:
+                        id: lbl_mn_4
+                        text: "--"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 404
+                        y: 105
+                        width: 34
+                        text_align: RIGHT
+        - obj:
+            x: 0
+            y: 0
+            width: 480
+            height: 414
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            id: cont_map
+            bg_opa: TRANSP
+            hidden: true
+            clickable: false
+            widgets:
+              - label:
+                  id: lbl_pu_room
+                  text: "Stanza: --"
+                  text_font: t13
+                  text_color: 0x101828
+                  x: 14
+                  y: 134
+                  width: 84
+                  long_mode: WRAP
+              - label:
+                  text: "Tocca una stanza per pulire"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 14
+                  y: 190
+                  width: 84
+                  long_mode: WRAP
+              - image:
+                  id: img_map
+                  src: mappa
+                  x: 100
+                  y: 122
+                  clickable: false
+              - button:
+                  x: 194
+                  y: 176
+                  width: 58
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '1'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "Cucina"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "Cucina"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 320
+                  y: 276
+                  width: 30
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '2'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "WC"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "WC"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 281
+                  y: 174
+                  width: 72
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '3'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "Scale -1"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "Scale -1"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 166
+                  y: 274
+                  width: 58
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '4'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "Pranzo"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "Pranzo"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 278
+                  y: 205
+                  width: 51
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '5'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "Atrio"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "Atrio"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 256
+                  y: 273
+                  width: 65
+                  height: 22
+                  bg_color: 16777215
+                  radius: 11
+                  shadow_width: 8
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  bg_opa: 92%
+                  text_color: 0x101828
+                  shadow_color: 1976635
+                  shadow_opa: 25%
+                  on_click:
+                    - globals.set:
+                        id: g_room
+                        value: '6'
+                    - lvgl.label.update:
+                        id: lbl_popup_room
+                        text: "Salotto"
+                    - lvgl.widget.show: popup
+                  widgets:
+                    - label:
+                        text: "Salotto"
+                        text_font: t12
+                        x: 0
+                        y: 0
+                        align: center
+              - obj:
+                  x: 216
+                  y: 159
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_1
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - obj:
+                  x: 328
+                  y: 259
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_2
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - obj:
+                  x: 310
+                  y: 157
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_3
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - obj:
+                  x: 188
+                  y: 257
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_4
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - obj:
+                  x: 296
+                  y: 188
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_5
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - obj:
+                  x: 281
+                  y: 256
+                  width: 14
+                  height: 14
+                  pad_all: 0
+                  border_width: 2
+                  scrollable: false
+                  id: dot_6
+                  bg_color: 2278750
+                  border_color: 16777215
+                  radius: 7
+                  hidden: true
+                  clickable: false
+              - button:
+                  x: 404
+                  y: 140
+                  width: 56
+                  height: 56
+                  bg_color: 16777215
+                  radius: 28
+                  shadow_width: 14
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  shadow_color: 1976635
+                  shadow_opa: 18%
+                  on_click:
+                    - homeassistant.action:
+                        action: vacuum.pause
+                        data:
+                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                  widgets:
+                    - label:
+                        text: "\U000F03E4"
+                        text_font: mdi_26
+                        text_color: 0x101828
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 404
+                  y: 210
+                  width: 56
+                  height: 56
+                  bg_color: 16777215
+                  radius: 28
+                  shadow_width: 14
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  shadow_color: 1976635
+                  shadow_opa: 18%
+                  on_click:
+                    - homeassistant.action:
+                        action: vacuum.return_to_base
+                        data:
+                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                  widgets:
+                    - label:
+                        text: "\U000F0F9C"
+                        text_font: mdi_26
+                        text_color: 0x101828
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 404
+                  y: 280
+                  width: 56
+                  height: 56
+                  bg_color: 2278750
+                  radius: 28
+                  shadow_width: 14
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  shadow_color: 1976635
+                  shadow_opa: 18%
+                  on_click:
+                    - homeassistant.action:
+                        action: vacuum.start
+                        data:
+                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                  widgets:
+                    - label:
+                        text: "\U000F040A"
+                        text_font: mdi_26
+                        text_color: 0xFFFFFF
+                        x: 0
+                        y: 0
+                        align: center
+        - obj:
+            x: 0
+            y: 0
+            width: 480
+            height: 414
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            id: popup
+            bg_color: 0
+            bg_opa: 55%
+            radius: 0
+            hidden: true
+            widgets:
+              - obj:
+                  x: 30
+                  y: 110
+                  width: 420
+                  height: 250
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 24
+                  shadow_width: 20
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_popup_room
+                        text: "Salotto"
+                        text_font: t24
+                        text_color: 0x101828
+                        x: 24
+                        y: 18
+                    - label:
+                        text: "Cosa vuoi fare?"
+                        text_font: t13
+                        text_color: 0x667085
+                        x: 24
+                        y: 52
+                    - button:
+                        x: 20
+                        y: 90
+                        width: 185
+                        height: 62
+                        bg_color: 15856890
+                        radius: 18
+                        shadow_width: 0
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        on_click:
+                          - homeassistant.action:
+                              action: select.select_option
+                              data:
+                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                option: sweeping
+                          - delay: 700ms
+                          - homeassistant.action:
+                              action: dreame_vacuum.vacuum_clean_segment
+                              data:
+                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                              data_template:
+                                segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
+                          - lvgl.widget.hide: popup
+                        widgets:
+                          - label:
+                              text: "\U000F070D"
+                              text_font: mdi_26
+                              text_color: 0x101828
+                              x: 16
+                              y: 0
+                              align: left_mid
+                          - label:
+                              text: "Aspira"
+                              text_font: t16
+                              text_color: 0x101828
+                              x: 56
+                              y: 0
+                              align: left_mid
+                    - button:
+                        x: 215
+                        y: 90
+                        width: 185
+                        height: 62
+                        bg_color: 15856890
+                        radius: 18
+                        shadow_width: 0
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        on_click:
+                          - homeassistant.action:
+                              action: select.select_option
+                              data:
+                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                option: mopping
+                          - delay: 700ms
+                          - homeassistant.action:
+                              action: dreame_vacuum.vacuum_clean_segment
+                              data:
+                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                              data_template:
+                                segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
+                          - lvgl.widget.hide: popup
+                        widgets:
+                          - label:
+                              text: "\U000F058E"
+                              text_font: mdi_26
+                              text_color: 0x101828
+                              x: 16
+                              y: 0
+                              align: left_mid
+                          - label:
+                              text: "Lava"
+                              text_font: t16
+                              text_color: 0x101828
+                              x: 56
+                              y: 0
+                              align: left_mid
+                    - button:
+                        x: 20
+                        y: 164
+                        width: 185
+                        height: 62
+                        bg_color: 15856890
+                        radius: 18
+                        shadow_width: 0
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        on_click:
+                          - homeassistant.action:
+                              action: select.select_option
+                              data:
+                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                option: sweeping_and_mopping
+                          - delay: 700ms
+                          - homeassistant.action:
+                              action: dreame_vacuum.vacuum_clean_segment
+                              data:
+                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                              data_template:
+                                segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
+                          - lvgl.widget.hide: popup
+                        widgets:
+                          - label:
+                              text: "\U000F0F73"
+                              text_font: mdi_26
+                              text_color: 0x101828
+                              x: 16
+                              y: 0
+                              align: left_mid
+                          - label:
+                              text: "Aspira e lava"
+                              text_font: t16
+                              text_color: 0x101828
+                              x: 56
+                              y: 0
+                              align: left_mid
+                    - button:
+                        x: 215
+                        y: 164
+                        width: 185
+                        height: 62
+                        bg_color: 16640232
+                        radius: 18
+                        shadow_width: 0
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        on_click:
+                          - lvgl.widget.hide: popup
+                        widgets:
+                          - label:
+                              text: "\U000F0156"
+                              text_font: mdi_26
+                              text_color: 0xC0392B
+                              x: 16
+                              y: 0
+                              align: left_mid
+                          - label:
+                              text: "Annulla"
+                              text_font: t16
+                              text_color: 0xC0392B
+                              x: 56
+                              y: 0
+                              align: left_mid
+    - id: page_luci
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: true
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Luci"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - button:
+            x: 316
+            y: 22
+            width: 150
+            height: 40
+            bg_color: 14936306
+            radius: 20
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            on_click:
+              - homeassistant.action:
+                  action: light.turn_off
+                  data:
+                    entity_id: light.rgbw2_lampada,light.rgbw2_tv,light.caverna_led_libreria,light.luca_led_letto,light.luca_led_scrivania,light.twinkly_f72325_albero_black,light.twinkly_58cc89_entrata,light.natale
+            widgets:
+              - label:
+                  text: "Spegni tutte"
+                  text_font: t14
+                  text_color: 0x101828
+                  x: 0
+                  y: 0
+                  align: center
+        - button:
+            x: 14
+            y: 88
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_lampada
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.rgbw2_lampada
+            widgets:
+              - label:
+                  id: ic_l_lampada
+                  text: "\U000F0335"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Lampada"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_lampada
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 248
+            y: 88
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_tv
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.rgbw2_tv
+            widgets:
+              - label:
+                  id: ic_l_tv
+                  text: "\U000F0502"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "TV"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_tv
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 14
+            y: 166
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_libreria
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.caverna_led_libreria
+            widgets:
+              - label:
+                  id: ic_l_libreria
+                  text: "\U000F1051"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Libreria"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_libreria
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 248
+            y: 166
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_letto
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.luca_led_letto
+            widgets:
+              - label:
+                  id: ic_l_letto
+                  text: "\U000F0099"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Letto Luca"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_letto
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 14
+            y: 244
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_scriv
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.luca_led_scrivania
+            widgets:
+              - label:
+                  id: ic_l_scriv
+                  text: "\U000F095F"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Scrivania Luca"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_scriv
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 248
+            y: 244
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_albero
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.twinkly_f72325_albero_black
+            widgets:
+              - label:
+                  id: ic_l_albero
+                  text: "\U000F0405"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Albero"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_albero
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 14
+            y: 322
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_entrata
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.twinkly_58cc89_entrata
+            widgets:
+              - label:
+                  id: ic_l_entrata
+                  text: "\U000F1253"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Entrata"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_entrata
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+        - button:
+            x: 248
+            y: 322
+            width: 218
+            height: 68
+            bg_color: 16777215
+            radius: 20
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            id: l_natale
+            shadow_color: 1976635
+            shadow_opa: 12%
+            checked:
+              bg_color: 16769162
+              bg_grad_color: 16761419
+              bg_grad_dir: VER
+            on_click:
+              - homeassistant.action:
+                  action: light.toggle
+                  data:
+                    entity_id: light.natale
+            widgets:
+              - label:
+                  id: ic_l_natale
+                  text: "\U000F0405"
+                  text_font: mdi_26
+                  text_color: 0x8793A8
+                  x: 16
+                  y: 19
+              - label:
+                  text: "Natale"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 12
+                  width: 146
+                  long_mode: DOT
+              - label:
+                  id: sub_l_natale
+                  text: "--"
+                  text_font: t13
+                  text_color: 0x667085
+                  x: 62
+                  y: 38
+    - id: page_meteo
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: true
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Meteo · Città"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - label:
+            id: lbl_m_icon
+            text: "\U000F0595"
+            text_font: mdi_96
+            text_color: 0xF59E0B
+            x: 26
+            y: 64
+        - label:
+            id: lbl_m_temp
+            text: "--"
+            text_font: big
+            text_color: 0x101828
+            x: 150
+            y: 62
+        - label:
+            id: lbl_m_cond
+            text: "--"
+            text_font: t20
+            text_color: 0x667085
+            x: 152
+            y: 164
+        - obj:
+            x: 14
+            y: 206
+            width: 144
+            height: 104
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F058E"
+                  text_font: mdi_24
+                  text_color: 0x2F6FDB
+                  x: 16
+                  y: 12
+              - label:
+                  id: lbl_m_umid
+                  text: "--"
+                  text_font: t22
+                  text_color: 0x101828
+                  x: 16
+                  y: 46
+              - label:
+                  text: "Umidità"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 78
+        - obj:
+            x: 168
+            y: 206
+            width: 144
+            height: 104
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F059D"
+                  text_font: mdi_24
+                  text_color: 0x2F6FDB
+                  x: 16
+                  y: 12
+              - label:
+                  id: lbl_m_vento
+                  text: "--"
+                  text_font: t22
+                  text_color: 0x101828
+                  x: 16
+                  y: 46
+              - label:
+                  text: "Vento"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 78
+        - obj:
+            x: 322
+            y: 206
+            width: 144
+            height: 104
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F029A"
+                  text_font: mdi_24
+                  text_color: 0x2F6FDB
+                  x: 16
+                  y: 12
+              - label:
+                  id: lbl_m_press
+                  text: "--"
+                  text_font: t22
+                  text_color: 0x101828
+                  x: 16
+                  y: 46
+              - label:
+                  text: "Pressione hPa"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 78
+        - obj:
+            x: 14
+            y: 322
+            width: 452
+            height: 64
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F0026"
+                  text_font: mdi_26
+                  text_color: 0xD19A00
+                  x: 18
+                  y: 18
+              - label:
+                  id: lbl_m_all
+                  text: "Nessuna allerta meteo"
+                  text_font: t16
+                  text_color: 0x101828
+                  x: 62
+                  y: 20
+                  width: 380
+                  long_mode: DOT
+    - id: page_3d
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: true
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Stampante 3D"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - label:
+            id: lbl_p_stato
+            text: "--"
+            text_font: t13
+            text_color: 0x667085
+            x: 280
+            y: 26
+            width: 180
+            text_align: RIGHT
+        - arc:
+            id: arc_prog
+            x: 18
+            y: 82
+            width: 180
+            height: 180
+            min_value: 0
+            max_value: 100
+            value: 0
+            rotation: 270
+            start_angle: 0
+            end_angle: 360
+            adjustable: false
+            arc_color: 14936306
+            arc_width: 16
+            indicator:
+              arc_color: 3900150
+              arc_width: 16
+            knob:
+              bg_opa: TRANSP
+              pad_all: 0
+        - label:
+            id: lbl_p_prog
+            text: "--"
+            text_font: t30
+            text_color: 0x101828
+            x: 18
+            y: 156
+            width: 180
+            text_align: CENTER
+        - label:
+            id: lbl_p_task
+            text: ""
+            text_font: t12
+            text_color: 0x667085
+            x: 18
+            y: 266
+            width: 180
+            long_mode: DOT
+            text_align: CENTER
+        - obj:
+            x: 226
+            y: 88
+            width: 240
+            height: 52
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 16
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "Tempo rimasto"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 5
+              - label:
+                  id: lbl_p_rem
+                  text: "--"
+                  text_font: t20
+                  text_color: 0x101828
+                  x: 16
+                  y: 22
+        - obj:
+            x: 226
+            y: 148
+            width: 240
+            height: 52
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 16
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "Ugello"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 5
+              - label:
+                  id: lbl_p_noz
+                  text: "--"
+                  text_font: t20
+                  text_color: 0x101828
+                  x: 16
+                  y: 22
+        - obj:
+            x: 226
+            y: 208
+            width: 240
+            height: 52
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 16
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "Piano"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 16
+                  y: 5
+              - label:
+                  id: lbl_p_bed
+                  text: "--"
+                  text_font: t20
+                  text_color: 0x101828
+                  x: 16
+                  y: 22
+        - label:
+            text: "Filamento a magazzino"
+            text_font: t12
+            text_color: 0x667085
+            x: 226
+            y: 270
+        - label:
+            id: lbl_p_tot
+            text: "--"
+            text_font: t12
+            text_color: 0x101828
+            x: 400
+            y: 270
+            width: 66
+            text_align: RIGHT
+        - label:
+            text: "Bobina 1"
+            text_font: t12
+            text_color: 0x667085
+            x: 20
+            y: 298
+        - bar:
+            id: bar_t1
+            x: 110
+            y: 301
+            width: 290
+            height: 10
+            min_value: 0
+            max_value: 100
+            value: 0
+            bg_color: 14936306
+            radius: 5
+            indicator:
+              bg_color: 15680580
+              radius: 5
+        - label:
+            id: lbl_p_t1
+            text: "--"
+            text_font: t12
+            text_color: 0x101828
+            x: 414
+            y: 298
+            width: 40
+            text_align: RIGHT
+        - label:
+            text: "Bobina 2"
+            text_font: t12
+            text_color: 0x667085
+            x: 20
+            y: 324
+        - bar:
+            id: bar_t2
+            x: 110
+            y: 327
+            width: 290
+            height: 10
+            min_value: 0
+            max_value: 100
+            value: 0
+            bg_color: 14936306
+            radius: 5
+            indicator:
+              bg_color: 3900150
+              radius: 5
+        - label:
+            id: lbl_p_t2
+            text: "--"
+            text_font: t12
+            text_color: 0x101828
+            x: 414
+            y: 324
+            width: 40
+            text_align: RIGHT
+        - label:
+            text: "Bobina 3"
+            text_font: t12
+            text_color: 0x667085
+            x: 20
+            y: 350
+        - bar:
+            id: bar_t3
+            x: 110
+            y: 353
+            width: 290
+            height: 10
+            min_value: 0
+            max_value: 100
+            value: 0
+            bg_color: 14936306
+            radius: 5
+            indicator:
+              bg_color: 15381256
+              radius: 5
+        - label:
+            id: lbl_p_t3
+            text: "--"
+            text_font: t12
+            text_color: 0x101828
+            x: 414
+            y: 350
+            width: 40
+            text_align: RIGHT
+        - label:
+            text: "Bobina 4"
+            text_font: t12
+            text_color: 0x667085
+            x: 20
+            y: 376
+        - bar:
+            id: bar_t4
+            x: 110
+            y: 379
+            width: 290
+            height: 10
+            min_value: 0
+            max_value: 100
+            value: 0
+            bg_color: 14936306
+            radius: 5
+            indicator:
+              bg_color: 2278750
+              radius: 5
+        - label:
+            id: lbl_p_t4
+            text: "--"
+            text_font: t12
+            text_color: 0x101828
+            x: 414
+            y: 376
+            width: 40
+            text_align: RIGHT
+    - id: page_mus
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: true
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Musica"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - obj:
+            x: 14
+            y: 66
+            width: 452
+            height: 108
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F04C7"
+                  text_font: mdi_40
+                  text_color: 0x1DB954
+                  x: 18
+                  y: 34
+              - label:
+                  id: lbl_med_tit
+                  text: "--"
+                  text_font: t20
+                  text_color: 0x101828
+                  x: 78
+                  y: 26
+                  width: 360
+                  long_mode: DOT
+              - label:
+                  id: lbl_med_art
+                  text: ""
+                  text_font: t14
+                  text_color: 0x667085
+                  x: 78
+                  y: 58
+                  width: 360
+                  long_mode: DOT
+        - button:
+            x: 60
+            y: 196
+            width: 76
+            height: 76
+            bg_color: 16777215
+            radius: 38
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            shadow_color: 1976635
+            shadow_opa: 15%
+            on_click:
+              - homeassistant.action:
+                  action: media_player.media_previous_track
+                  data:
+                    entity_id: media_player.spotify_utente
+            widgets:
+              - label:
+                  text: "\U000F04AE"
+                  text_font: mdi_32
+                  text_color: 0x101828
+                  x: 0
+                  y: 0
+                  align: center
+        - button:
+            x: 186
+            y: 184
+            width: 108
+            height: 108
+            bg_color: 1054760
+            radius: 54
+            shadow_width: 18
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            shadow_color: 1976635
+            shadow_opa: 30%
+            on_click:
+              - homeassistant.action:
+                  action: media_player.media_play_pause
+                  data:
+                    entity_id: media_player.spotify_utente
+            widgets:
+              - label:
+                  id: lbl_med_play
+                  text: "\U000F040A"
+                  text_font: mdi_40
+                  text_color: 0xFFFFFF
+                  x: 0
+                  y: 0
+                  align: center
+        - button:
+            x: 344
+            y: 196
+            width: 76
+            height: 76
+            bg_color: 16777215
+            radius: 38
+            shadow_width: 14
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            shadow_color: 1976635
+            shadow_opa: 15%
+            on_click:
+              - homeassistant.action:
+                  action: media_player.media_next_track
+                  data:
+                    entity_id: media_player.spotify_utente
+            widgets:
+              - label:
+                  text: "\U000F04AD"
+                  text_font: mdi_32
+                  text_color: 0x101828
+                  x: 0
+                  y: 0
+                  align: center
+        - obj:
+            x: 14
+            y: 310
+            width: 452
+            height: 84
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F057E"
+                  text_font: mdi_26
+                  text_color: 0x667085
+                  x: 18
+                  y: 28
+              - slider:
+                  id: sl_vol
+                  x: 64
+                  y: 36
+                  width: 300
+                  height: 10
+                  min_value: 0
+                  max_value: 100
+                  value: 0
+                  bg_color: 14936306
+                  indicator:
+                    bg_color: 1054760
+                  knob:
+                    bg_color: 16777215
+                    border_color: 1054760
+                    border_width: 3
+                    pad_all: 6
+                  on_release:
+                    - homeassistant.action:
+                        action: media_player.volume_set
+                        data:
+                          entity_id: media_player.denon_avr_x2600h
+                          volume_level: !lambda 'return str_sprintf("%.2f", lv_slider_get_value(id(sl_vol))/100.0f);'
+              - label:
+                  id: lbl_med_vol
+                  text: "--"
+                  text_font: t20
+                  text_color: 0x101828
+                  x: 380
+                  y: 24
+                  width: 56
+                  text_align: RIGHT
+              - label:
+                  text: "Denon"
+                  text_font: t12
+                  text_color: 0x667085
+                  x: 380
+                  y: 52
+                  width: 56
+                  text_align: RIGHT
+    - id: page_ev
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Prossimo evento"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - obj:
+            x: 14
+            y: 76
+            width: 452
+            height: 300
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "\U000F00ED"
+                  text_font: mdi_56
+                  text_color: 0xB88A00
+                  x: 24
+                  y: 22
+              - label:
+                  id: lbl_ev2_tit
+                  text: "Nessun evento in programma"
+                  text_font: t24
+                  text_color: 0x101828
+                  x: 24
+                  y: 104
+                  width: 404
+                  long_mode: WRAP
+              - label:
+                  id: lbl_ev2_sub
+                  text: ""
+                  text_font: t18
+                  text_color: 0x667085
+                  x: 24
+                  y: 190
+                  width: 404
+                  long_mode: WRAP
+    - id: page_temp
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Temperature in casa"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - obj:
+            x: 14
+            y: 76
+            width: 452
+            height: 150
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "Salotto"
+                  text_font: t18
+                  text_color: 0x667085
+                  x: 24
+                  y: 22
+              - label:
+                  id: lbl_t2_sal
+                  text: "--"
+                  text_font: t42
+                  text_color: 0x101828
+                  x: 24
+                  y: 64
+        - obj:
+            x: 14
+            y: 240
+            width: 452
+            height: 150
+            pad_all: 0
+            border_width: 1
+            scrollable: false
+            bg_color: 16777215
+            border_color: 15067634
+            radius: 20
+            shadow_width: 20
+            shadow_color: 1976635
+            shadow_opa: 12%
+            shadow_ofs_y: 6
+            widgets:
+              - label:
+                  text: "Caverna"
+                  text_font: t18
+                  text_color: 0x667085
+                  x: 24
+                  y: 22
+              - label:
+                  id: lbl_t2_cav
+                  text: "--"
+                  text_font: t42
+                  text_color: 0x101828
+                  x: 24
+                  y: 64
+    - id: page_news
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.update:
+            id: nav_home
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_pul
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_luci
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_met
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_3d
+            state:
+              checked: false
+        - lvgl.widget.update:
+            id: nav_mus
+            state:
+              checked: false
+        - lvgl.widget.show: navbar
+      widgets:
+        - label:
+            text: "Notizie"
+            text_font: t24
+            text_color: 0x101828
+            x: 20
+            y: 18
+        - obj:
+            x: 14
+            y: 78
+            width: 452
+            height: 38
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            bg_color: 14936306
+            radius: 19
+            widgets:
+              - button:
+                  x: 4
+                  y: 4
+                  width: 222
+                  height: 30
+                  bg_color: 16777215
+                  radius: 15
+                  shadow_width: 0
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  id: tab_nw
+                  bg_opa: TRANSP
+                  text_color: 0x667085
+                  checked:
+                    bg_opa: COVER
+                    bg_color: 1054760
+                    text_color: 16777215
+                  state:
+                    checked: true
+                  on_click:
+                    - lvgl.widget.show: cont_nw
+                    - lvgl.widget.hide: cont_sp
+                    - lvgl.widget.update:
+                        id: tab_nw
+                        state:
+                          checked: true
+                    - lvgl.widget.update:
+                        id: tab_sp
+                        state:
+                          checked: false
+                  widgets:
+                    - label:
+                        text: "Notizie"
+                        text_font: t14
+                        x: 0
+                        y: 0
+                        align: center
+              - button:
+                  x: 226
+                  y: 4
+                  width: 222
+                  height: 30
+                  bg_color: 16777215
+                  radius: 15
+                  shadow_width: 0
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  id: tab_sp
+                  bg_opa: TRANSP
+                  text_color: 0x667085
+                  checked:
+                    bg_opa: COVER
+                    bg_color: 1054760
+                    text_color: 16777215
+                  on_click:
+                    - lvgl.widget.show: cont_sp
+                    - lvgl.widget.hide: cont_nw
+                    - lvgl.widget.update:
+                        id: tab_sp
+                        state:
+                          checked: true
+                    - lvgl.widget.update:
+                        id: tab_nw
+                        state:
+                          checked: false
+                  widgets:
+                    - label:
+                        text: "Sport"
+                        text_font: t14
+                        x: 0
+                        y: 0
+                        align: center
+        - obj:
+            x: 0
+            y: 126
+            width: 480
+            height: 288
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            id: cont_nw
+            bg_opa: TRANSP
+            clickable: false
+            hidden: false
+            widgets:
+              - obj:
+                  x: 14
+                  y: 0
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_nw_0
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 57
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_nw_1
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 114
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_nw_2
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 171
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_nw_3
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 228
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_nw_4
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+        - obj:
+            x: 0
+            y: 126
+            width: 480
+            height: 288
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            id: cont_sp
+            bg_opa: TRANSP
+            clickable: false
+            hidden: true
+            widgets:
+              - obj:
+                  x: 14
+                  y: 0
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_sp_0
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 57
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_sp_1
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 114
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_sp_2
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 171
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_sp_3
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+              - obj:
+                  x: 14
+                  y: 228
+                  width: 452
+                  height: 52
+                  pad_all: 0
+                  border_width: 1
+                  scrollable: false
+                  bg_color: 16777215
+                  border_color: 15067634
+                  radius: 16
+                  shadow_width: 8
+                  shadow_color: 1976635
+                  shadow_opa: 12%
+                  shadow_ofs_y: 6
+                  widgets:
+                    - label:
+                        id: lbl_sp_4
+                        text: ""
+                        text_font: t14
+                        text_color: 0x101828
+                        x: 14
+                        y: 7
+                        width: 424
+                        long_mode: DOT
+                        height: 40
+    - id: page_standby
+      bg_color: 16054011
+      bg_grad_color: 15133685
+      bg_grad_dir: VER
+      on_load:
+        - lvgl.widget.hide: navbar
+      widgets:
+        - image:
+            id: img_foto
+            src: foto
+            x: 0
+            y: 0
+        - button:
+            x: 0
+            y: 0
+            width: 480
+            height: 480
+            bg_color: 0
+            radius: 0
+            shadow_width: 0
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            bg_opa: TRANSP
+            on_click:
+              - lvgl.page.show: page_home
+              - script.execute: sblocca
+              - light.turn_on:
+                  id: back
+                  brightness: 100%
+        - obj:
+            x: 0
+            y: 0
+            width: 480
+            height: 110
+            pad_all: 0
+            border_width: 0
+            scrollable: false
+            bg_color: 0
+            bg_opa: 45%
+            radius: 0
+            clickable: false
+        - label:
+            id: lbl_sb_ora
+            text: "--:--"
+            text_font: t42
+            text_color: 0xFFFFFF
+            x: 24
+            y: 10
+        - label:
+            id: lbl_sb_data
+            text: ""
+            text_font: t16
+            text_color: 0xFFFFFF
+            x: 26
+            y: 66

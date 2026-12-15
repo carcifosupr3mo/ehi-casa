@@ -55,9 +55,17 @@ ESP32-S3 con microfono INMP441, amplificatore MAX98357A e altoparlante da 3 W, p
 ## Struttura del repository
 ```
 README.md
-assets/   immagini e schemi
-docs/     architettura e cose fatte
-LICENSE   MIT
+docs/         architettura e registro delle cose fatte
+assistente/   prompt, funzioni IA, risposte locali, server chat
+firmware/     schermo touch e satellite vocale (ESPHome)
+hardware/     case 3D (STL)
+assets/       immagini e schemi
+LICENSE       MIT
 ```
 
-*Progetto personale. Non sono inclusi segreti o credenziali.*
+## Sola lettura
+Questo repository è **una vetrina: si legge, non si modifica**. Non accetto contributi, pull request o modifiche. Se il progetto ti ispira, usalo come riferimento per costruire il tuo.
+
+Per sicurezza, indirizzi, nomi e chiavi del progetto reale sono stati sostituiti con segnaposto.
+
+*Progetto personale, rilasciato con licenza MIT.*

@@ -1,0 +1,282 @@
+# Destinazione in HA: /config/custom_sentences/it/casa_locale.yaml  (versione 7, sostituisce il file intero)
+# Frasi italiane per le risposte immediate (senza IA). Le risposte sono nel pacchetto casa_locale.yaml (intent_script).
+language: "it"
+intents:
+  CasaMeteoAdesso:
+    data:
+      - sentences:
+          - "(che tempo fa|che tempo c'è|com'è il tempo|come è il tempo|com'è il meteo|come è il meteo|che meteo c'è|che meteo fa) [oggi|adesso|ora|fuori|qui|da noi]"
+          - "[dimmi] (il meteo|le condizioni meteo|il tempo) (di oggi|di adesso|di ora|di fuori)"
+          - "(fuori|oggi) (com'è il tempo|che tempo fa)"
+  CasaMeteoDomani:
+    data:
+      - sentences:
+          - "(che tempo farà|come sarà il tempo|che meteo ci sarà|com'è il meteo|che tempo fa|che meteo fa) domani"
+          - "[dimmi] (il meteo|le previsioni|il tempo) di domani"
+          - "previsioni [del tempo|meteo] per domani"
+  CasaStampaStato:
+    data:
+      - sentences:
+          - "(come va|come sta andando|a che punto è|a che punto siamo con|com'è) la (stampa|stampante) [3d|tridimensionale]"
+          - "[dimmi] lo stato della (stampa|stampante) [3d]"
+          - "quanto manca (alla fine della stampa|a finire la stampa|alla fine della stampante)"
+          - "la stampante [3d] sta (stampando|lavorando)"
+  CasaStampaAccendi:
+    data:
+      - sentences:
+          - "(accendi|avvia|alimenta|attiva) la stampante [3d]"
+          - "(accendi|alimenta|attiva) la presa della stampante [3d]"
+          - "dai corrente alla stampante [3d]"
+  CasaStampaSpegni:
+    data:
+      - sentences:
+          - "(spegni|stacca|disattiva) la stampante [3d]"
+          - "(spegni|stacca|disattiva) la presa della stampante [3d]"
+          - "stacca la corrente alla stampante [3d]"
+  CasaRadio:
+    data:
+      - sentences:
+          - "(metti|accendi|avvia|fai partire|fammi sentire|ascolta) [la] [radio] {stazione} (sul|sullo|sulla|su|nel|nella|con) [il|lo|la] {lettore}"
+          - "(metti|accendi|avvia|fai partire) la radio (sul|sullo|sulla|su|nel|nella) [il|lo|la] {lettore} [su] {stazione}"
+  CasaRadioStop:
+    data:
+      - sentences:
+          - "(ferma|spegni|stoppa|interrompi|metti in pausa|togli) (la radio|la musica|l'audio) (sul|sullo|sulla|su|nel|nella) [il|lo|la] {lettore}"
+  CasaFilamentoTotale:
+    data:
+      - sentences:
+          - "quanto filamento ho [in totale|in tutto|a magazzino]"
+          - "quanti grammi di filamento ho [in totale|in tutto]"
+          - "quanti (chili|kg|chilogrammi) di filamento ho [in totale|in tutto]"
+          - "quanto filamento mi resta [in totale|in tutto]"
+          - "quante bobine ho [in totale|in tutto]"
+  CasaUltimaStampa:
+    data:
+      - sentences:
+          - "(qual è|qual'è|dimmi) l'ultima stampa [fatta|che ho fatto|completata]"
+          - "(cosa|che cosa) ho stampato (per ultimo|l'ultima volta|di recente|ultimamente)"
+          - "ultima stampa"
+  CasaBriefing:
+    data:
+      - sentences:
+          - "(dammi|fammi sentire|leggimi) il briefing [del giorno]"
+          - "briefing [del giorno]"
+          - "buongiorno casa"
+  CasaRassegnaRsi:
+    data:
+      - sentences:
+          - "(dimmi|dammi|leggimi) le (ultime notizie|notizie) [di rsi|dal ticino|di oggi]"
+          - "(ultime notizie|notizie) (rsi|dal ticino)"
+          - "rassegna (stampa|notizie)"
+          - "ultime notizie [{tipo_notizie}]"
+  CasaCinema:
+    data:
+      - sentences:
+          - "(attiva|metti|avvia|accendi) [la] modalità cinema"
+          - "modalità cinema"
+          - "(guardiamo|vediamo|facciamo partire) un film"
+  CasaEsciDiCasa:
+    data:
+      - sentences:
+          - "esco [di casa]"
+          - "sto uscendo [di casa]"
+          - "(spegni|spegniamo) tutto"
+          - "tutto spento"
+  CasaEsciDiCasaRobot:
+    data:
+      - sentences:
+          - "esco [di casa] e (fai partire|avvia|manda) (il robot|l'aspirapolvere|l'aspirapolvere robot)"
+          - "(spegni tutto|tutto spento) e (fai partire|avvia|manda) (il robot|l'aspirapolvere)"
+  CasaAspiraStanza:
+    data:
+      - slots:
+          modo: "aspira"
+        sentences:
+          - "(pulisci|aspira|passa l'aspirapolvere in|fai pulire|fai aspirare) [la|il|lo] {stanza}"
+          - "(manda|fai partire) l'aspirapolvere (in|nella|nel) [la|il|lo] {stanza}"
+          - "(pulisci|aspira|fai pulire|fai aspirare) l'{stanza}"
+          - "(manda|fai partire) l'aspirapolvere (nell'|in) {stanza}"
+      - slots:
+          modo: "lava"
+        sentences:
+          - "(lava|fai lavare|passa lo straccio in|passa lo straccio nella|passa lo straccio nel) [la|il|lo] {stanza}"
+          - "(lava|fai lavare) l'{stanza}"
+          - "(manda|fai partire) l'aspirapolvere a lavare (in|nella|nel) [la|il|lo] {stanza}"
+          - "(manda|fai partire) l'aspirapolvere a lavare (nell'|in) {stanza}"
+          - "(aspira e lava|aspira e lava insieme|pulisci e lava) [la|il|lo] {stanza}"
+          - "(aspira e lava|pulisci e lava) l'{stanza}"
+  CasaRobotBase:
+    data:
+      - sentences:
+          - "(manda|rimanda|riporta|fai tornare|fai rientrare) (il robot|l'aspirapolvere|il roomba|la scopa) (alla|in) base"
+          - "(il robot|l'aspirapolvere|il roomba) torna alla base"
+          - "(torna|rientra) alla base"
+          - "(ferma|stoppa|interrompi) (il robot|l'aspirapolvere|il roomba) e (mandalo|riportalo) alla base"
+  CasaRobotStart:
+    data:
+      - sentences:
+          - "(fai partire|avvia|accendi|manda) (il robot|l'aspirapolvere|il roomba)"
+          - "(pulisci|aspira) (tutta la casa|tutto)"
+  CasaRobotPausa:
+    data:
+      - sentences:
+          - "(metti in pausa|ferma|pausa) (il robot|l'aspirapolvere|il roomba)"
+  CasaCambio:
+    data:
+      - slots:
+          da: "CHF"
+        sentences:
+          - "quanto (valgono|fanno|vale|fa|sono) {importo} (franchi|franchi svizzeri|chf|franco) in euro"
+          - "quanti euro (sono|fanno|valgono) {importo} (franchi|franchi svizzeri|chf)"
+          - "(converti|cambia) {importo} (franchi|franchi svizzeri|chf) in euro"
+          - "{importo} (franchi|franchi svizzeri|chf) in euro"
+          - "quanto (vale|fa) (un franco|un franco svizzero) in euro"
+          - "(qual è|com'è|come sta|dimmi) il cambio [di oggi|franco euro|franchi euro|franco euro di oggi]"
+          - "quanto vale il franco [oggi|in euro]"
+      - slots:
+          da: "EUR"
+        sentences:
+          - "quanto (valgono|fanno|vale|fa|sono) {importo} euro in franchi"
+          - "quanti franchi (sono|fanno|valgono) {importo} euro"
+          - "(converti|cambia) {importo} euro in franchi"
+          - "{importo} euro in franchi"
+          - "quanto vale (un|1) euro in franchi"
+  CasaFestivo:
+    data:
+      - sentences:
+          - "{quando_festa} è (festa|festivo|un giorno festivo|giorno festivo) [in ticino]"
+          - "è (festa|festivo|un giorno festivo) {quando_festa} [in ticino]"
+          - "c'è (festa|una festa) {quando_festa} [in ticino]"
+          - "(quando|che giorno) (è|cade) {festa}"
+          - "in che data (cade|è) {festa}"
+          - "(qual è|quando è|dimmi) la prossima (festa|festività) [in ticino]"
+          - "(prossima festa|prossimi festivi|prossime feste) [in ticino]"
+  CasaBatterie:
+    data:
+      - sentences:
+          - "(come stanno|come sono|controlla|verifica) le (batterie|pile) [dei sensori|di casa|della casa]"
+          - "(ci sono|c'è qualche) (batterie|batteria|pile|pila) (scariche|scarica|basse|bassa|da cambiare)"
+          - "quali (batterie|pile) (sono|stanno) (scariche|basse|per finire|da cambiare)"
+          - "(batterie|pile) (scariche|basse)"
+          - "che (batterie|pile) devo cambiare"
+  CasaTemperature:
+    data:
+      - sentences:
+          - "(che temperatura|quanti gradi) (c'è|ci sono|abbiamo|fa) [(in|nel|nella|nello|a|al|alla)] {ambiente}"
+          - "(com'è|come è|dimmi) la temperatura [(in|nel|nella|nello|a|al|alla)] {ambiente}"
+          - "(quanti gradi|che temperatura) (c'è|ci sono|abbiamo) in casa"
+          - "(dimmi|leggimi|dammi) le temperature [delle stanze|di casa|in casa]"
+          - "temperature [delle stanze|di casa]"
+          - "(che temperature|quali temperature) (ci sono|abbiamo) [in casa|nelle stanze]"
+  CasaEnergia:
+    data:
+      - sentences:
+          - "(quanta|che) (energia|corrente|potenza|elettricità) (stiamo|sto|si sta) (consumando|usando|assorbendo|producendo)"
+          - "quanto (consumiamo|stiamo consumando|consuma la casa|assorbe la casa|produce il fotovoltaico|stiamo producendo)"
+          - "(com'è|come è|come va|come sta andando) il fotovoltaico"
+          - "(dimmi|leggimi|dammi) (i consumi|il consumo|la produzione) [di casa|attuali|di adesso|del fotovoltaico|elettrici]"
+          - "(consumi|consumo|produzione) (di corrente|elettrici|elettrico|attuale|attuali)"
+          - "quanta corrente (usiamo|stiamo usando|consumiamo)"
+  CasaNas:
+    data:
+      - sentences:
+          - "(com'è|come è|come sta|come va) il (nas|synology)"
+          - "quanto spazio [libero] (c'è|resta|rimane|abbiamo|ho) sul (nas|synology)"
+          - "(stato|situazione) del (nas|synology)"
+          - "(stato|temperatura) dei dischi [del nas]"
+          - "(che temperatura hanno|quanto sono caldi) i dischi [del nas]"
+          - "(controlla|dimmi) il (nas|synology)"
+          - "(come stanno|come sono) i dischi [del nas]"
+lists:
+  stazione:
+    values:
+      - in: "(rete tre|rete 3|rsi rete tre)"
+        out: "rete_tre"
+      - in: "(rete uno|rete 1|rsi rete uno)"
+        out: "rete_uno"
+      - in: "(rete due|rete 2|rsi rete due)"
+        out: "rete_due"
+      - in: "(rtl 102 5|rtl 102.5|rtl 1025|rtl centodue e cinque|rtl)"
+        out: "rtl_1025"
+  lettore:
+    values:
+      - in: "(denon|impianto audio|impianto|stereo|amplificatore)"
+        out: "denon"
+      - in: "(tv|televisione|televisore|tele|lg)"
+        out: "tv_sala"
+  stanza:
+    values:
+      - in: "(cucina|la cucina)"
+        out: "cucina"
+      - in: "(sala|la sala|soggiorno|salotto|il salotto)"
+        out: "sala"
+      - in: "(pranzo|sala da pranzo|la sala da pranzo)"
+        out: "pranzo"
+      - in: "(atrio|l atrio|ingresso|l ingresso|entrata)"
+        out: "atrio"
+  tipo_notizie:
+    values:
+      - in: "(ticino)"
+        out: "ticino"
+      - in: "(sport)"
+        out: "sport"
+      - in: "(hockey|hcl)"
+        out: "hockey"
+  importo:
+    range:
+      from: 1
+      to: 1000
+  quando_festa:
+    values:
+      - in: "domani"
+        out: "domani"
+      - in: "oggi"
+        out: "oggi"
+  festa:
+    values:
+      - in: "(pasqua|la pasqua)"
+        out: "pasqua"
+      - in: "(pasquetta|il lunedì di pasqua|il lunedì dell'angelo)"
+        out: "pasquetta"
+      - in: "(natale|il natale)"
+        out: "natale"
+      - in: "(santo stefano|il 26 dicembre)"
+        out: "santo stefano"
+      - in: "(capodanno|il capodanno)"
+        out: "capodanno"
+      - in: "(l'epifania|epifania|la befana)"
+        out: "epifania"
+      - in: "(l'ascensione|ascensione)"
+        out: "ascensione"
+      - in: "(pentecoste|la pentecoste)"
+        out: "pentecoste"
+      - in: "(corpus domini|il corpus domini)"
+        out: "corpus domini"
+      - in: "(ognissanti|tutti i santi)"
+        out: "ognissanti"
+      - in: "(l'immacolata|immacolata)"
+        out: "immacolata"
+      - in: "(l'assunzione|assunzione|ferragosto)"
+        out: "assunzione"
+      - in: "(san giuseppe)"
+        out: "san giuseppe"
+      - in: "(la festa del lavoro|festa del lavoro|il primo maggio)"
+        out: "festa del lavoro"
+      - in: "(la festa nazionale|festa nazionale|il primo agosto|la festa nazionale svizzera)"
+        out: "festa nazionale svizzera"
+  ambiente:
+    values:
+      - in: "(salotto|il salotto|sala|la sala|soggiorno|il soggiorno)"
+        out: "salotto"
+      - in: "(camera ms|la camera ms|camera dei genitori|la camera dei genitori|camera matrimoniale|la camera matrimoniale)"
+        out: "camera_ms"
+      - in: "(camera di anna|la camera di anna|camera anna)"
+        out: "camera_anna"
+      - in: "(camera di luca|la camera di luca|camera luca)"
+        out: "camera_luca"
+      - in: "(caverna|la caverna)"
+        out: "caverna"
+      - in: "(camper|il camper)"
+        out: "camper"
+      - in: "(fuori|esterno|all'esterno|all'aperto)"
+        out: "fuori"

@@ -29,4 +29,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## Satellite vocale
 - Scelti e ordinati i componenti; firmware scritto e compilato, case 3D iniziale, schema di cablaggio, comportamento dello schermo con la voce progettato.
 
+## 15 dic · Pubblicazione
+- Pubblicata la documentazione e, dopo una pulizia di indirizzi, nomi e chiavi, il codice dell'assistente, i firmware dello schermo e del satellite e il case 3D. Repository in sola lettura.
+
 *Prossime voci: assemblaggio, case 3D definitivo, prova a voce, firmware definitivo.*
