@@ -49,7 +49,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Sera: il cerchio è stato corretto (ora è un cerchio con bordo colorato e alone, grande e centrato) e approvato dall'autore.
 - Home dello schermo: i testi non si sovrappongono più (titoli su due righe con la fonte sotto, etichette ad altezza fissa); verificato dall'autore.
 - Scritte seghettate dello schermo: i caratteri erano disegnati senza ammorbidimento; ora usano una resa più fine, quindi testi, ora e icone dovrebbero risultare lisci (verificato dall'autore).
-- Testi piccoli dello schermo (sottotitoli, nomi dei riquadri, fonti, etichette della barra) con un grigio più scuro per leggerli meglio; aggiornamento inviato, in attesa di verifica a occhio.
+- Testi piccoli dello schermo (sottotitoli, nomi dei riquadri, fonti, etichette della barra) con un grigio più scuro per leggerli meglio; verificato dall'autore, il contrasto va bene.
 - Parola di attivazione "Ehi casa": addestramento in corso su un notebook in cloud (con dati sintetici); la provvisoria resta attiva fino ad allora.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
