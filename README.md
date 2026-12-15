@@ -43,7 +43,7 @@ Approfondimento: [docs/architettura.md](docs/architettura.md).
 ## Stato del progetto
 **Fatto e provato**: corsia veloce, agente IA con riserva, pagina chat, schermo touch, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale (scritto e compilato), pagina "sta parlando" dello schermo.
-**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D (i file STL verranno aggiunti qui), prova a voce, parola di attivazione personalizzata ("Ehi casa"), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
+**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D (i file STL verranno aggiunti qui), prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
 
