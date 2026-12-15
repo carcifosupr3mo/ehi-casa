@@ -44,4 +44,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Lo schermo è stato aggiornato con la nuova pagina voce e con credenziali rinnovate; la reazione dello schermo alla voce è sotto il secondo.
 - Provata la riserva locale con il modello principale spento: risponde in meno di due minuti. Provate anche le voci di sintesi.
 
+## 15 dic · Cerchio voce sullo schermo
+- Lo schermo mostra ora un cerchio al centro, in stile "The Circle", fatto di anelli fissi e due onde che cambiano solo trasparenza. Una versione con immagini ruotate era troppo lenta ed è stata scartata. Rotazione e "respiro" restano idee future.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
