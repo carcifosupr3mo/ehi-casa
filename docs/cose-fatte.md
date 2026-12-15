@@ -52,4 +52,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Testi piccoli dello schermo (sottotitoli, nomi dei riquadri, fonti, etichette della barra) con un grigio più scuro per leggerli meglio; verificato dall'autore, il contrasto va bene.
 - Parola di attivazione "Ehi casa": addestrata e inserita nel programma del satellite insieme a "Okay Nabu" e "Hey Jarvis". Il programma è compilato ma non ancora installato, perché il satellite non è assemblato; la sensibilità si regolerà dopo la prova reale.
 
+## 15 dic · Timer, ricerca e controlli
+- Timer vocali funzionanti; finché manca il satellite l'avviso arriva sul telefono.
+- Ricerca sul web più rapida e comandi confermati a voce.
+- Ogni settimana parte un controllo automatico del modello di IA.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
