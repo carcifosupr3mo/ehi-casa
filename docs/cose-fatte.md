@@ -32,4 +32,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 15 dic · Pubblicazione
 - Pubblicata la documentazione e, dopo una pulizia di indirizzi, nomi e chiavi, il codice dell'assistente, i firmware dello schermo e del satellite e il case 3D. Repository in sola lettura.
 
+## 15 dic · Documentazione interna
+- Aggiornata la documentazione di lavoro: backup, agenti IA, avvisi, dashboard dei server, stato dello schermo, nuovo flusso voce progettato (non ancora realizzato) e procedure operative.
+
 *Prossime voci: assemblaggio, case 3D definitivo, prova a voce, firmware definitivo.*
