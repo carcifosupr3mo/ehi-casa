@@ -48,5 +48,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Lo schermo mostra ora un cerchio al centro, in stile "The Circle", fatto di anelli fissi e due onde che cambiano solo trasparenza. Una versione con immagini ruotate era troppo lenta ed è stata scartata. Rotazione e "respiro" restano idee future.
 - Sera: il cerchio è stato corretto (ora è un cerchio con bordo colorato e alone, grande e centrato) e approvato dall'autore.
 - Home dello schermo: i testi non si sovrappongono più (titoli su due righe con la fonte sotto, etichette ad altezza fissa); aggiornamento inviato, in attesa di verifica a occhio.
+- Scritte seghettate dello schermo: i caratteri erano disegnati senza ammorbidimento; ora usano una resa più fine, quindi testi, ora e icone dovrebbero risultare lisci (in attesa di verifica a occhio).
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
