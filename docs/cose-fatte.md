@@ -35,4 +35,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 15 dic · Documentazione interna
 - Aggiornata la documentazione di lavoro: backup, agenti IA, avvisi, dashboard dei server, stato dello schermo, nuovo flusso voce progettato (non ancora realizzato) e procedure operative.
 
+## 15 dic · Riserva locale e parola di attivazione
+- Provata l'IA di riserva su modello locale: funziona, con risposte in circa un minuto; allungato il tempo massimo prima di ripiegare su di essa.
+- Rinnovate le credenziali dello schermo (si applicano al prossimo aggiornamento).
+- Pronta una parola di attivazione provvisoria; l'addestramento di "Ehi casa" è ancora da fare.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
