@@ -2,7 +2,7 @@
 # Scheda: ESP32-S3 DevKitC-1 N16R8. Microfono INMP441: VDD 3V3, GND, SCK=GPIO4, WS=GPIO5, SD=GPIO6, L/R=GND.
 # Ampli MAX98357A: VIN 5V, GND, BCLK=GPIO15, LRC=GPIO16, DIN=GPIO7 (GAIN e SD liberi).
 # Segreti in secrets.yaml (chiavi sat_wifi_ssid ecc. non servono: si usano wifi_ssid, wifi_password + sat_api_key, sat_ota_password).
-# Parole di attivazione: "Okay Nabu" (modello standard), "Ehi casa" (modello addestrato, cartella wakeword/) e "Hey Jarvis".
+# Parole di attivazione: "Okay Nabu" (modello standard) e "Ehi casa" (modello addestrato, cartella wakeword/).
 substitutions:
   name: satellite-casa
   volume_max: "0.65"
