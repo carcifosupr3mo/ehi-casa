@@ -56,5 +56,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Timer vocali funzionanti; finché manca il satellite l'avviso arriva sul telefono.
 - Ricerca sul web più rapida e comandi confermati a voce.
 - Ogni settimana parte un controllo automatico del modello di IA.
+- Prompt dell'assistente più corto e funzioni aggiornate: timer a voce con annullamento onesto, ricerca web anche sui fatti recenti, un solo calendario letto. Provato dai test.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
