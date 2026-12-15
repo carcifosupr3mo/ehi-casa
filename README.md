@@ -1,0 +1,63 @@
+# 🏠 Ehi Casa
+
+> **L'assistente vocale di casa che parla italiano, risponde in un lampo e tiene i tuoi dati in casa.**
+
+*Ehi Casa* è un assistente vocale domestico **in italiano**, nato per fare ciò che fa un assistente commerciale ma restando locale e aperto. È costruito su [Home Assistant](https://www.home-assistant.io/) e pensato per girare il più possibile **in casa**. Si controlla la casa a voce, con un touch a muro o da una pagina chat, e si possono fare domande di ogni tipo.
+
+![Cerchio voce](assets/cerchio-voce.gif)
+
+*Il "cerchio" che compare sullo schermo quando l'assistente ascolta (anteprima di progetto).*
+
+## L'idea
+Gli assistenti commerciali sono comodi, ma manda tutto nel cloud e capisce l'italiano a metà. Qui l'obiettivo è un assistente che:
+- risponde **subito** ai comandi di tutti i giorni, senza interpellare un'IA;
+- usa un modello linguistico solo quando la richiesta è davvero complessa;
+- dice chiaramente quando qualcosa non funziona, invece di fingere di aver eseguito un'azione;
+- tiene in casa tutto ciò che si può: riconoscimento vocale, ricerca web, monitoraggio, schermo.
+
+## Come funziona
+![Architettura](assets/architettura.svg)
+
+1. **Ingresso**: la voce arriva da un satellite con microfono, oppure da una pagina chat o dall'app di Home Assistant. Il riconoscimento vocale (Whisper) gira in casa.
+2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA.
+3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron) che dispone di una quindicina di funzioni: comandare dispositivi, leggere stati, calendario, memoria, ricerca web, Wikipedia. Se non risponde, c'è una riserva su un modello locale (Ollama).
+4. **Risposta**: testo e voce naturale in italiano (Edge TTS). Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
+
+Approfondimento: [docs/architettura.md](docs/architettura.md).
+
+## I componenti
+- **Home Assistant**: il cuore, con entità, automazioni e agente di conversazione.
+- **Server di casa** (Proxmox, container Debian con Docker): Whisper, ricerca web privata (SearXNG), pagina chat, servizio foto, mappa del robot, compilazione dei firmware.
+- **Schermo touch a muro** (ESP32-S3, 480×480): firmware scritto da zero con ESPHome e LVGL. Ha sei pagine (Home, Pulizia con mappa live, Luci, Meteo, Stampante 3D, Musica) e uno standby con foto a rotazione.
+- **Satellite vocale** (ESP32-S3, microfono, amplificatore e altoparlante): in costruzione, vedi sotto.
+- **Monitoraggio**: Uptime Kuma controlla i servizi e un pannello mostra stato, risorse e screenshot dei server. Gli avvisi arrivano sul telefono tramite Home Assistant.
+- **Automazioni**: briefing del mattino, avviso quando si rientra, promemoria del calendario, fine stampa 3D, bobine in esaurimento, controlli settimanali.
+
+## Scelte di progetto
+- **Locale prima, IA dopo.** Più comandi si risolvono senza IA, più l'assistente è veloce e prevedibile.
+- **Onestà.** Un errore del modello viene mostrato come errore.
+- **Sicurezza ragionevole.** I servizi web rifiutano richieste da pagine esterne, la chat richiede una chiave, i segreti stanno solo in file con permessi stretti, le immagini Docker sono fissate a una versione precisa, i testi presi dal web sono trattati come dati non fidati, il monitoraggio ha accesso in sola lettura.
+- **Si verifica prima di dire "fatto".** Esempio: per il monitoraggio abbiamo spento di proposito un servizio e controllato che l'avviso arrivasse.
+- **Backup automatici** di Home Assistant e dei server.
+
+## Stato del progetto
+**Fatto e provato**: corsia veloce, agente IA con riserva, pagina chat, schermo touch, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
+**Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale (scritto e compilato), case 3D, pagina "sta parlando" dello schermo.
+**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, rifinire il case 3D, prova a voce, parola di attivazione personalizzata ("Ehi casa"), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
+
+Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
+
+## Il satellite vocale
+ESP32-S3 con microfono INMP441, amplificatore MAX98357A e altoparlante da 3 W, parola di attivazione con microWakeWord.
+
+![Cablaggio](assets/cablaggio-satellite.png)
+
+## Struttura del repository
+```
+README.md
+assets/   immagini e schemi
+docs/     architettura e cose fatte
+LICENSE   MIT
+```
+
+*Progetto personale. Non sono inclusi segreti o credenziali.*

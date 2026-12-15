@@ -1,0 +1,32 @@
+# Cose fatte
+
+Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chiusa**, fino al progetto completo.
+
+## Base voce e IA
+- Provati diversi modelli linguistici; scelto Nemotron-3-Ultra per velocità e perché esegue davvero i comandi. Whisper in casa per il riconoscimento vocale; voce Edge TTS scelta dopo aver provato alternative locali.
+- Quindici funzioni dell'agente (ridotte da 34 per risparmiare token): dispositivi, stati, meteo, calendari, liste, memoria, gestionale 3D, stampante, radio, musica, web, robot, routine.
+
+## Risposte immediate e chat
+- Frasi note risolte in locale senza IA: meteo, stampante 3D con spegnimento sicuro, filamenti, radio, cambio, batterie, temperature, robot per stanza.
+- Pagina chat web con voce, memoria e promemoria; ricerca web con riserva su Wikipedia.
+
+## Affidabilità
+- Controllo di salute dell'assistente, allarmi, test di regressione su frasi note, riserva su modello locale, controlli settimanali dei dispositivi.
+- Testi web isolati per difendersi da istruzioni nascoste nelle pagine.
+
+## Schermo touch
+- Firmware scritto da zero, sei pagine, mappa live del robot, standby con foto, impostazioni modificabili da Home Assistant, cambio pagina dopo un comando.
+
+## Automazioni
+- Briefing del mattino, briefing al rientro, avviso calendario, fine stampa, bobine in esaurimento.
+
+## Sicurezza e backup
+- Servizi web che rifiutano richieste da pagine esterne, chiave sulla chat, segreti in file protetti, backup giornalieri di Home Assistant e settimanali dei server.
+
+## Monitoraggio
+- Uptime Kuma con avvisi sul telefono, provato con un guasto simulato; pannello dei server con grafici e screenshot.
+
+## Satellite vocale
+- Scelti e ordinati i componenti; firmware scritto e compilato, case 3D iniziale, schema di cablaggio, comportamento dello schermo con la voce progettato.
+
+*Prossime voci: assemblaggio, case 3D definitivo, prova a voce, firmware definitivo.*
