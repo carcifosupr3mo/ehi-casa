@@ -58,4 +58,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Ogni settimana parte un controllo automatico del modello di IA.
 - Prompt dell'assistente più corto e funzioni aggiornate: timer a voce con annullamento onesto, ricerca web anche sui fatti recenti, un solo calendario letto. Provato dai test.
 
+## 22 dic · Allineamento
+- Documentazione di lavoro riallineata allo stato reale: prompt corto e funzioni compatte come attuali, riserva locale provata, schermo riacceso e aggiornato, annuncio del promemoria all'ora esatta chiuso.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
