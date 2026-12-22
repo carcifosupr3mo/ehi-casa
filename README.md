@@ -60,6 +60,7 @@ ESP32-S3 con microfono INMP441, amplificatore MAX98357A e altoparlante da 3 W, p
 README.md
 docs/         architettura e registro delle cose fatte
 assistente/   prompt, funzioni IA, risposte locali e personali
+server/       chat, foto, mappa e configurazione dei container
 firmware/     schermo touch e satellite vocale (ESPHome)
 assets/       immagini e schemi
 LICENSE       MIT

@@ -1,0 +1,56 @@
+# Servizi di casa che prima partivano con "docker run" a mano.
+# Porte solo su IPv4 (0.0.0.0): con la forma corta Docker apre anche IPv6 e
+# presenta quei client come 172.x, rendendo inutili i controlli per indirizzo.
+# Immagini fissate per digest: per aggiornarne una si cambia il digest qui.
+name: casa
+services:
+  assistente:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    container_name: assistente
+    working_dir: /app
+    command: python server.py
+    env_file: /opt/assistente/.env
+    ports: ["0.0.0.0:8090:8090"]
+    volumes: ["/opt/assistente:/app"]
+    restart: unless-stopped
+  foto:
+    build: /opt/foto
+    image: foto
+    container_name: foto
+    env_file: /opt/foto/foto.env
+    environment:
+      NAS_PASS_FILE: /run/secrets/nas_pass
+    ports: ["0.0.0.0:8096:8096"]
+    volumes:
+      - /opt/foto/data:/data
+      - /percorso/segreti/nas_pass:/run/secrets/nas_pass:ro
+      - /percorso/segreti/foto_key:/run/secrets/foto_key:ro
+    restart: unless-stopped
+  mappa:
+    build: /opt/mappa
+    image: mappa
+    container_name: mappa
+    environment:
+      HA_URL: http://192.168.x.N:8123
+      HA_TOKEN_FILE: /run/secrets/ha_token
+    ports: ["0.0.0.0:8097:8097"]
+    volumes: ["/percorso/segreti/ha_token_mappa:/run/secrets/ha_token:ro"]
+    restart: unless-stopped
+  anteprima:
+    image: nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    container_name: anteprima
+    ports: ["0.0.0.0:8095:80"]
+    volumes: ["/opt/anteprima:/usr/share/nginx/html:ro"]
+    restart: unless-stopped
+  esphome-remote:
+    image: ghcr.io/esphome/esphome@sha256:8a5dce607bbb74329710d272a093a77f4259cd5c57a072e59241f1239454f58f
+    container_name: esphome-remote
+    network_mode: host
+    entrypoint: ["esphome-device-builder"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:6055/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+    command: ["--remote-build-only", "/config"]
+    volumes: ["/opt/esphome-remote:/config"]
+    restart: unless-stopped

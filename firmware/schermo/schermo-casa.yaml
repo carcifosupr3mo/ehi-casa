@@ -1,4 +1,5 @@
 substitutions:
+  foto_url: !secret foto_url
   name: schermo-casa
   friendly_name: Schermo Casa
 esphome:
@@ -21,12 +22,19 @@ psram:
 logger:
 api:
   actions:
-    - action: prossima_foto
+    - action: vai_standby
       then:
-        - component.update: foto
+        - script.execute: aggiorna_foto
+        - lvgl.page.show: page_standby
         - light.turn_on:
             id: back
-            brightness: 100%
+            brightness: !lambda 'return isnan(id(n_luce_stb).state) ? 0.4f : id(n_luce_stb).state/100.0f;'
+    - action: prossima_foto
+      then:
+        - script.execute: aggiorna_foto
+        - light.turn_on:
+            id: back
+            brightness: !lambda 'return isnan(id(n_luce_att).state) ? 1.0f : id(n_luce_att).state/100.0f;'
         - lvgl.page.show: page_standby
         - script.execute: torna_standby
     - action: mostra_pagina
@@ -35,7 +43,7 @@ api:
       then:
         - light.turn_on:
             id: back
-            brightness: 100%
+            brightness: !lambda 'return isnan(id(n_luce_att).state) ? 1.0f : id(n_luce_att).state/100.0f;'
         - if:
             condition:
               lambda: 'return pagina == "casa";'
@@ -83,7 +91,7 @@ api:
               - lvgl.page.show: page_news
         - script.execute: torna_standby
   encryption:
-    key: !secret api_key
+    key: !secret schermo_api_key
 ota:
   - platform: esphome
     password: !secret ota_password
@@ -96,6 +104,42 @@ http_request:
   verify_ssl: false
 json:
 globals:
+  - id: voce_prima
+    type: int
+    initial_value: '0'
+  - id: g_ring
+    type: int
+    initial_value: '0'
+  - id: voce_attiva
+    type: int
+    initial_value: '0'
+  - id: voce_sess
+    type: int
+    initial_value: '0'
+  - id: voce_fatto
+    type: int
+    initial_value: '0'
+  - id: voce_stato
+    type: int
+    initial_value: '0'
+  - id: g_fase
+    type: int
+    initial_value: '0'
+  - id: g_da
+    type: int
+    initial_value: '0'
+  - id: g_db
+    type: int
+    initial_value: '0'
+  - id: g_flip
+    type: int
+    initial_value: '0'
+  - id: g_ang
+    type: int
+    initial_value: '0'
+  - id: g_fc
+    type: int
+    initial_value: '0'
   - id: g_room
     type: int
     initial_value: '0'
@@ -108,6 +152,7 @@ time:
     timezone: Europe/Zurich
     on_time_sync:
       - script.execute: aggiorna_ora
+      - script.execute: carica_news
       - script.execute: aggiorna_evento
     on_time:
       - seconds: 0
@@ -146,16 +191,16 @@ touchscreen:
     on_touch:
       - if:
           condition:
-            lambda: 'return 0.7f > id(back).current_values.get_brightness();'
+            lvgl.page.is_showing: page_standby
           then:
             - lvgl.page.show: page_home
             - script.execute: sblocca
       - light.turn_on:
           id: back
-          brightness: 100%
+          brightness: !lambda 'return isnan(id(n_luce_att).state) ? 1.0f : id(n_luce_att).state/100.0f;'
 online_image:
   - id: foto
-    url: http://192.168.x.N:8096/foto.jpg
+    url: ${foto_url}
     format: JPEG
     type: RGB565
     update_interval: never
@@ -173,14 +218,59 @@ online_image:
           id: img_map
           src: mappa
 interval:
-  - interval: 60s
+  - interval: 50ms
     then:
       - if:
           condition:
-            lvgl.is_idle:
-              timeout: 55s
+            lambda: 'return id(voce_attiva) == 1;'
           then:
-            - component.update: foto
+            - lambda: 'id(g_fase)++;'
+            - lvgl.widget.update:
+                id: ring_g1
+                opa: !lambda |-
+                  int st = id(voce_stato); float t = id(g_fase) * 0.05f; float v = 70;
+                  if (st == 1) v = 70 + 17 * sinf(t * 2.0f + 0.00f);
+                  else if (st == 2) v = 70 + 35 * sinf(t * 5.0f + 0.00f);
+                  else if (st == 3) v = 70 + 35 * sinf(t * 9.0f + 0.00f) + 21 * sinf(t * 5.3f + 0.00f);
+                  if (v < 0) v = 0; if (v > 255) v = 255; return (int) v;
+            - lvgl.widget.update:
+                id: ring_g2
+                opa: !lambda |-
+                  int st = id(voce_stato); float t = id(g_fase) * 0.05f; float v = 110;
+                  if (st == 1) v = 110 + 27 * sinf(t * 2.0f + 0.90f);
+                  else if (st == 2) v = 110 + 55 * sinf(t * 5.0f + 0.90f);
+                  else if (st == 3) v = 110 + 55 * sinf(t * 9.0f + 0.90f) + 33 * sinf(t * 5.3f + 1.53f);
+                  if (v < 0) v = 0; if (v > 255) v = 255; return (int) v;
+            - lvgl.widget.update:
+                id: ring_g3
+                opa: !lambda |-
+                  int st = id(voce_stato); float t = id(g_fase) * 0.05f; float v = 200;
+                  if (st == 1) v = 200 + 50 * sinf(t * 2.0f + 1.80f);
+                  else if (st == 2) v = 200 + 100 * sinf(t * 5.0f + 1.80f);
+                  else if (st == 3) v = 200 + 100 * sinf(t * 9.0f + 1.80f) + 60 * sinf(t * 5.3f + 3.06f);
+                  if (v < 0) v = 0; if (v > 255) v = 255; return (int) v;
+            - lvgl.widget.update:
+                id: ring_w1
+                opa: !lambda |-
+                  int st = id(voce_stato); float t = id(g_fase) * 0.05f;
+                  if (st != 3) return 0;
+                  float s = sinf(t * 7.0f + 0.00f); if (s < 0) s = 0; return (int)(255 * s * s);
+            - lvgl.widget.update:
+                id: ring_w2
+                opa: !lambda |-
+                  int st = id(voce_stato); float t = id(g_fase) * 0.05f;
+                  if (st != 3) return 0;
+                  float s = sinf(t * 7.0f + 1.70f); if (s < 0) s = 0; return (int)(255 * s * s);
+  - interval: 1s
+    then:
+      - lambda: 'id(g_fc)++;'
+      - if:
+          condition:
+            and:
+              - lvgl.page.is_showing: page_standby
+              - lambda: 'return id(g_fc) >= (isnan(id(n_foto_sec).state) ? 60 : (int) id(n_foto_sec).state);'
+          then:
+            - script.execute: aggiorna_foto
   - interval: 6s
     then:
       - if:
@@ -194,20 +284,110 @@ interval:
     then:
       - script.execute: carica_news
 script:
-  - id: torna_standby
+  - id: voce_chiudi
     mode: restart
     then:
-      - delay: 45s
+      - delay: 20s
+      - script.stop: voce_limite
+      - script.execute: voce_torna
+  - id: voce_limite
+    mode: restart
+    then:
+      - delay: 60s
+      - script.stop: voce_chiudi
+      - script.execute: voce_torna
+  - id: az_reset
+    then:
+      - lvgl.widget.update:
+          id: l_lampada
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_tv
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_libreria
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_letto
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_scriv
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_albero
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_entrata
+          outline_width: 0
+      - lvgl.widget.update:
+          id: l_natale
+          outline_width: 0
+  - id: voce_torna
+    then:
+      - lambda: 'id(voce_attiva) = 0; id(voce_sess) = 0; id(voce_fatto) = 0;'
+      - lvgl.widget.hide: pill_voce
+      - script.execute: az_reset
       - if:
           condition:
-            lvgl.is_idle:
-              timeout: 40s
+            lambda: 'return id(voce_prima) == 1;'
           then:
             - component.update: foto
             - lvgl.page.show: page_standby
             - light.turn_on:
                 id: back
                 brightness: 40%
+          else:
+            - lvgl.page.show: page_home
+  - id: az_luci
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.page.show: page_luci
+            - lvgl.widget.show: pill_voce
+            - delay: 900ms
+            - lambda: 'id(voce_fatto) = 1; id(voce_attiva) = 1; id(voce_stato) = 4;'
+            - lvgl.widget.hide: pill_voce
+            - script.execute: az_reset
+            - lvgl.label.update:
+                id: lbl_parla
+                text: "Fatto"
+            - lvgl.page.show: page_parla
+  - id: aggiorna_foto
+    then:
+      - lambda: 'id(g_fc)=0;'
+      - online_image.set_url:
+          id: foto
+          url: !lambda |-
+            std::string b = id(ts_cartelle).state;
+            std::string u = "${foto_url}";
+            if (b.empty() || b == "unknown" || b == "unavailable") return u;
+            std::string e;
+            for (char c : b) {
+              if (c == ' ') e += "%20";
+              else if (c == '&' || c == '#' || c == '+' || c == '%') continue;
+              else e += c;
+            }
+            return u + "&base=" + e;
+      - component.update: foto
+  - id: torna_standby
+    mode: restart
+    then:
+      - delay: 45s
+      - if:
+          condition:
+            and:
+              - lvgl.is_idle:
+                  timeout: 40s
+              - lambda: 'return id(ts_stb_on).state != "off";'
+          then:
+            - script.execute: aggiorna_foto
+            - lvgl.page.show: page_standby
+            - light.turn_on:
+                id: back
+                brightness: !lambda 'return isnan(id(n_luce_stb).state) ? 0.4f : id(n_luce_stb).state/100.0f;'
   - id: sblocca
     mode: restart
     then:
@@ -406,6 +586,22 @@ font:
     bpp: 4
     glyphs: ["\U000F02DE","\U000F0335","\U000F075A","\U000F042B","\U000F070D","\U000F0599","\U000F0594","\U000F0590","\U000F0595","\U000F0597","\U000F0596","\U000F0598","\U000F0591","\U000F0592","\U000F0593","\U000F067E","\U000F067F","\U000F059D","\U000F00ED","\U000F050F","\U000F09B6","\U000F081C","\U000F0A48","\U000F0FCE","\U000F040A","\U000F03E4","\U000F04AD","\U000F04AE","\U000F057E","\U000F058E","\U000F029A","\U000F0F9C","\U000F0F73","\U000F0156","\U000F012C","\U000F0425","\U000F0405","\U000F0502","\U000F0099","\U000F1051","\U000F095F","\U000F1253","\U000F04C7","\U000F0026","\U000F0E1F","\U000F150E","\U000F0150","\U000F0395","\U000F0A9B","\U000F0054","\U000F01A7","\U000F051F"]
 sensor:
+  - platform: homeassistant
+    id: n_luce_att
+    entity_id: input_number.schermo_luce_attiva
+    internal: true
+  - platform: homeassistant
+    id: n_luce_stb
+    entity_id: input_number.schermo_luce_standby
+    internal: true
+  - platform: homeassistant
+    id: n_stb_sec
+    entity_id: input_number.schermo_standby_secondi
+    internal: true
+  - platform: homeassistant
+    id: n_foto_sec
+    entity_id: input_number.schermo_foto_secondi
+    internal: true
   - platform: homeassistant
     id: s_temp
     entity_id: sensor.meteoswiss_at_0000_otl_temperature_at_0000
@@ -662,6 +858,66 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)(x*100);'
 text_sensor:
   - platform: homeassistant
+    id: ts_satellite
+    entity_id: assist_satellite.satellite_casa_assist_satellite
+    on_value:
+      - if:
+          condition:
+            lambda: 'return x == "idle" || x == "unavailable" || x == "unknown";'
+          then:
+            - script.execute: voce_chiudi
+          else:
+            - script.stop: voce_chiudi
+            - light.turn_on:
+                id: back
+                brightness: 80%
+            - if:
+                condition:
+                  lambda: 'return x == "listening";'
+                then:
+                  - lambda: |-
+                      id(voce_prima) = id(back).current_values.get_brightness() < 0.5 ? 1 : 0;
+                      id(voce_sess) = 1; id(voce_fatto) = 0; id(voce_attiva) = 1; id(voce_stato) = 1;
+                  - lvgl.widget.hide: pill_voce
+                  - lvgl.label.update:
+                      id: lbl_parla
+                      text: "Ti ascolto"
+                  - lvgl.page.show: page_parla
+            - if:
+                condition:
+                  lambda: 'return x == "processing";'
+                then:
+                  - lvgl.label.update:
+                      id: lbl_parla
+                      text: "Ci penso..."
+                  - lambda: 'id(voce_stato) = 2;'
+                  - if:
+                      condition:
+                        lambda: 'return id(voce_fatto) == 0;'
+                      then:
+                        - lvgl.page.show: page_parla
+            - if:
+                condition:
+                  lambda: 'return x == "responding" && id(voce_fatto) == 0;'
+                then:
+                  - lvgl.label.update:
+                      id: lbl_parla
+                      text: "Sto parlando"
+                  - if:
+                      condition:
+                        lambda: 'return id(voce_sess) == 1;'
+                      then:
+                        - lambda: 'id(voce_attiva) = 1; id(voce_stato) = 3;'
+            - script.execute: voce_limite
+  - platform: homeassistant
+    id: ts_stb_on
+    entity_id: input_boolean.schermo_standby
+    internal: true
+  - platform: homeassistant
+    id: ts_cartelle
+    entity_id: input_text.schermo_foto_cartelle
+    internal: true
+  - platform: homeassistant
     id: ts_meteo
     entity_id: weather.meteoswiss_at_0000_otl_weather_at_0000
     on_value:
@@ -879,8 +1135,18 @@ text_sensor:
 binary_sensor:
   - platform: homeassistant
     id: b_l_lampada
+    trigger_on_initial_state: true
     entity_id: light.rgbw2_lampada
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_lampada
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_lampada
           state:
@@ -893,8 +1159,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_tv
+    trigger_on_initial_state: true
     entity_id: light.rgbw2_tv
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_tv
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_tv
           state:
@@ -907,8 +1183,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_libreria
+    trigger_on_initial_state: true
     entity_id: light.caverna_led_libreria
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_libreria
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_libreria
           state:
@@ -921,8 +1207,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_letto
+    trigger_on_initial_state: true
     entity_id: light.luca_led_letto
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_letto
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_letto
           state:
@@ -935,8 +1231,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_scriv
+    trigger_on_initial_state: true
     entity_id: light.luca_led_scrivania
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_scriv
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_scriv
           state:
@@ -949,8 +1255,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_albero
+    trigger_on_initial_state: true
     entity_id: light.luci_natale_albero_black
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_albero
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_albero
           state:
@@ -963,8 +1279,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_entrata
+    trigger_on_initial_state: true
     entity_id: light.luci_natale_entrata
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_entrata
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_entrata
           state:
@@ -977,8 +1303,18 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_natale
+    trigger_on_initial_state: true
     entity_id: light.natale
     on_state:
+      - if:
+          condition:
+            lambda: 'return id(voce_sess) == 1 && id(voce_fatto) == 0;'
+          then:
+            - lvgl.widget.update:
+                id: l_natale
+                outline_width: 4
+                outline_color: 0x2F6BFF
+            - script.execute: az_luci
       - lvgl.widget.update:
           id: l_natale
           state:
@@ -991,6 +1327,7 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_online
+    trigger_on_initial_state: true
     entity_id: binary_sensor.p1s_SERIALE_online
     on_state:
       - lvgl.label.update:
@@ -1005,13 +1342,17 @@ lvgl:
   text_color: 0x101828
   default_font: t16
   on_idle:
-    timeout: 60s
+    timeout: !lambda 'return (isnan(id(n_stb_sec).state) ? 60 : (int) id(n_stb_sec).state) * 1000;'
     then:
-      - component.update: foto
-      - lvgl.page.show: page_standby
-      - light.turn_on:
-          id: back
-          brightness: 40%
+      - if:
+          condition:
+            lambda: 'return id(ts_stb_on).state != "off";'
+          then:
+            - script.execute: aggiorna_foto
+            - lvgl.page.show: page_standby
+            - light.turn_on:
+                id: back
+                brightness: !lambda 'return isnan(id(n_luce_stb).state) ? 0.4f : id(n_luce_stb).state/100.0f;'
   top_layer:
     widgets:
       - obj:
@@ -1040,7 +1381,7 @@ lvgl:
                 scrollable: false
                 id: nav_home
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1073,7 +1414,7 @@ lvgl:
                 scrollable: false
                 id: nav_pul
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1106,7 +1447,7 @@ lvgl:
                 scrollable: false
                 id: nav_luci
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1139,7 +1480,7 @@ lvgl:
                 scrollable: false
                 id: nav_met
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1172,7 +1513,7 @@ lvgl:
                 scrollable: false
                 id: nav_3d
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1205,7 +1546,7 @@ lvgl:
                 scrollable: false
                 id: nav_mus
                 bg_opa: TRANSP
-                text_color: 0x667085
+                text_color: 0x475467
                 checked:
                   bg_opa: COVER
                   bg_color: 1054760
@@ -1237,7 +1578,141 @@ lvgl:
           bg_opa: TRANSP
           hidden: true
           clickable: true
+      - obj:
+          id: pill_voce
+          x: 140
+          y: 12
+          width: 200
+          height: 44
+          radius: 22
+          bg_color: 0x101828
+          border_width: 0
+          pad_all: 0
+          scrollable: false
+          clickable: false
+          hidden: true
+          widgets:
+            - obj:
+                x: 14
+                y: 10
+                width: 24
+                height: 24
+                radius: 12
+                bg_color: 0x7FB4FF
+                border_width: 0
+                pad_all: 0
+                scrollable: false
+            - label:
+                text: "Sto parlando"
+                text_font: t16
+                text_color: 0xFFFFFF
+                x: 48
+                y: 11
   pages:
+    - id: page_parla
+      bg_color: 0x000000
+      on_load:
+        - lvgl.widget.hide: navbar
+      widgets:
+        - obj:
+            id: ring_g1
+            x: 70
+            y: 35
+            width: 340
+            height: 340
+            radius: 170
+            opa: 27%
+            bg_opa: transp
+            border_color: 0x4B2BD6
+            border_width: 22
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - obj:
+            id: ring_g2
+            x: 79
+            y: 44
+            width: 322
+            height: 322
+            radius: 161
+            opa: 43%
+            bg_opa: transp
+            border_color: 0xC026D3
+            border_width: 16
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - obj:
+            id: ring_g3
+            x: 87
+            y: 52
+            width: 306
+            height: 306
+            radius: 153
+            opa: 78%
+            bg_opa: transp
+            border_color: 0xFF3D9A
+            border_width: 10
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - obj:
+            id: ring_core
+            x: 90
+            y: 55
+            width: 300
+            height: 300
+            radius: 150
+            opa: 100%
+            bg_opa: transp
+            border_color: 0xFFFFFF
+            border_width: 6
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - obj:
+            id: ring_w1
+            x: 105
+            y: 70
+            width: 270
+            height: 270
+            radius: 135
+            opa: 0%
+            bg_opa: transp
+            border_color: 0x22D3EE
+            border_width: 3
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - obj:
+            id: ring_w2
+            x: 122
+            y: 87
+            width: 236
+            height: 236
+            radius: 118
+            opa: 0%
+            bg_opa: transp
+            border_color: 0x22D3EE
+            border_width: 2
+            border_opa: cover
+            pad_all: 0
+            outline_width: 0
+            shadow_width: 0
+        - label:
+            id: lbl_parla
+            text: "Ti ascolto"
+            text_font: t24
+            text_color: 0xFFFFFF
+            x: 0
+            y: 380
+            width: 480
+            text_align: CENTER
     - id: page_home
       bg_color: 16054011
       bg_grad_color: 15133685
@@ -1273,7 +1748,7 @@ lvgl:
             id: lbl_home_data
             text: ""
             text_font: t14
-            text_color: 0x667085
+            text_color: 0x475467
             x: 24
             y: 14
         - label:
@@ -1301,7 +1776,7 @@ lvgl:
             id: lbl_h_cond
             text: "Città"
             text_font: t14
-            text_color: 0x667085
+            text_color: 0x475467
             x: 24
             y: 128
         - button:
@@ -1341,7 +1816,7 @@ lvgl:
                   id: lbl_ev_cap
                   text: "Prossimo evento"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 58
                   y: 22
               - label:
@@ -1353,15 +1828,17 @@ lvgl:
                   y: 56
                   width: 190
                   long_mode: DOT
+                  height: 44
               - label:
                   id: lbl_ev_sub
                   text: ""
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
-                  y: 84
+                  y: 102
                   width: 190
                   long_mode: DOT
+                  height: 16
         - button:
             x: 248
             y: 158
@@ -1398,7 +1875,7 @@ lvgl:
               - label:
                   text: "In casa"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 58
                   y: 22
               - label:
@@ -1412,7 +1889,7 @@ lvgl:
                   id: lbl_t_sub
                   text: "--"
                   text_font: t14
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 88
         - button:
@@ -1451,7 +1928,7 @@ lvgl:
               - label:
                   text: "Notizie Ticino"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 58
                   y: 22
               - label:
@@ -1463,16 +1940,17 @@ lvgl:
                   y: 52
                   width: 190
                   long_mode: DOT
-                  height: 52
+                  height: 36
               - label:
                   id: lbl_n_sub
                   text: ""
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
-                  y: 100
+                  y: 92
                   width: 190
                   long_mode: DOT
+                  height: 16
         - button:
             x: 248
             y: 286
@@ -1509,7 +1987,7 @@ lvgl:
               - label:
                   text: "Aspirapolvere"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 58
                   y: 22
               - label:
@@ -1523,7 +2001,7 @@ lvgl:
                   id: lbl_r_bat
                   text: "--"
                   text_font: t14
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 86
     - id: page_pul
@@ -1567,7 +2045,7 @@ lvgl:
             id: lbl_pu_stato
             text: "--"
             text_font: t14
-            text_color: 0x667085
+            text_color: 0x475467
             x: 300
             y: 24
             width: 160
@@ -1596,7 +2074,7 @@ lvgl:
                   scrollable: false
                   id: tab_info
                   bg_opa: TRANSP
-                  text_color: 0x667085
+                  text_color: 0x475467
                   checked:
                     bg_opa: COVER
                     bg_color: 1054760
@@ -1637,7 +2115,7 @@ lvgl:
                   scrollable: false
                   id: tab_map
                   bg_opa: TRANSP
-                  text_color: 0x667085
+                  text_color: 0x475467
                   checked:
                     bg_opa: COVER
                     bg_color: 1054760
@@ -1725,7 +2203,7 @@ lvgl:
                     - label:
                         text: "Ultima pulizia"
                         text_font: t12
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 140
                         y: 16
                     - label:
@@ -1746,7 +2224,7 @@ lvgl:
                         id: lbl_pu_cnt
                         text: "--"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 140
                         y: 98
               - obj:
@@ -1807,7 +2285,7 @@ lvgl:
                         id: lbl_mn_1
                         text: "--"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 404
                         y: 12
                         width: 34
@@ -1830,7 +2308,7 @@ lvgl:
                         id: lbl_mn_2
                         text: "--"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 404
                         y: 43
                         width: 34
@@ -1853,7 +2331,7 @@ lvgl:
                         id: lbl_mn_3
                         text: "--"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 404
                         y: 74
                         width: 34
@@ -1876,7 +2354,7 @@ lvgl:
                         id: lbl_mn_4
                         text: "--"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 404
                         y: 105
                         width: 34
@@ -1906,7 +2384,7 @@ lvgl:
               - label:
                   text: "Tocca una stanza per pulire"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 14
                   y: 190
                   width: 84
@@ -2299,7 +2777,7 @@ lvgl:
                     - label:
                         text: "Cosa vuoi fare?"
                         text_font: t13
-                        text_color: 0x667085
+                        text_color: 0x475467
                         x: 24
                         y: 52
                     - button:
@@ -2539,7 +3017,7 @@ lvgl:
                   id: ic_l_lampada
                   text: "\U000F0335"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2550,11 +3028,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_lampada
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2585,7 +3064,7 @@ lvgl:
                   id: ic_l_tv
                   text: "\U000F0502"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2596,11 +3075,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_tv
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2631,7 +3111,7 @@ lvgl:
                   id: ic_l_libreria
                   text: "\U000F1051"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2642,11 +3122,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_libreria
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2677,7 +3158,7 @@ lvgl:
                   id: ic_l_letto
                   text: "\U000F0099"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2688,11 +3169,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_letto
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2723,7 +3205,7 @@ lvgl:
                   id: ic_l_scriv
                   text: "\U000F095F"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2734,11 +3216,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_scriv
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2769,7 +3252,7 @@ lvgl:
                   id: ic_l_albero
                   text: "\U000F0405"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2780,11 +3263,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_albero
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2815,7 +3299,7 @@ lvgl:
                   id: ic_l_entrata
                   text: "\U000F1253"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2826,11 +3310,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_entrata
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
         - button:
@@ -2861,7 +3346,7 @@ lvgl:
                   id: ic_l_natale
                   text: "\U000F0405"
                   text_font: mdi_26
-                  text_color: 0x8793A8
+                  text_color: 0x5F6B7F
                   x: 16
                   y: 19
               - label:
@@ -2872,11 +3357,12 @@ lvgl:
                   y: 12
                   width: 146
                   long_mode: DOT
+                  height: 21
               - label:
                   id: sub_l_natale
                   text: "--"
                   text_font: t13
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 62
                   y: 38
     - id: page_meteo
@@ -2934,7 +3420,7 @@ lvgl:
             id: lbl_m_cond
             text: "--"
             text_font: t20
-            text_color: 0x667085
+            text_color: 0x475467
             x: 152
             y: 164
         - obj:
@@ -2969,7 +3455,7 @@ lvgl:
               - label:
                   text: "Umidità"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 78
         - obj:
@@ -3004,7 +3490,7 @@ lvgl:
               - label:
                   text: "Vento"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 78
         - obj:
@@ -3039,7 +3525,7 @@ lvgl:
               - label:
                   text: "Pressione hPa"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 78
         - obj:
@@ -3073,6 +3559,7 @@ lvgl:
                   y: 20
                   width: 380
                   long_mode: DOT
+                  height: 21
     - id: page_3d
       bg_color: 16054011
       bg_grad_color: 15133685
@@ -3114,7 +3601,7 @@ lvgl:
             id: lbl_p_stato
             text: "--"
             text_font: t13
-            text_color: 0x667085
+            text_color: 0x475467
             x: 280
             y: 26
             width: 180
@@ -3153,11 +3640,12 @@ lvgl:
             id: lbl_p_task
             text: ""
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 18
             y: 266
             width: 180
             long_mode: DOT
+            height: 16
             text_align: CENTER
         - obj:
             x: 226
@@ -3178,7 +3666,7 @@ lvgl:
               - label:
                   text: "Tempo rimasto"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 5
               - label:
@@ -3207,7 +3695,7 @@ lvgl:
               - label:
                   text: "Ugello"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 5
               - label:
@@ -3236,7 +3724,7 @@ lvgl:
               - label:
                   text: "Piano"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 16
                   y: 5
               - label:
@@ -3249,7 +3737,7 @@ lvgl:
         - label:
             text: "Filamento a magazzino"
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 226
             y: 270
         - label:
@@ -3264,7 +3752,7 @@ lvgl:
         - label:
             text: "Bobina 1"
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 20
             y: 298
         - bar:
@@ -3293,7 +3781,7 @@ lvgl:
         - label:
             text: "Bobina 2"
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 20
             y: 324
         - bar:
@@ -3322,7 +3810,7 @@ lvgl:
         - label:
             text: "Bobina 3"
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 20
             y: 350
         - bar:
@@ -3351,7 +3839,7 @@ lvgl:
         - label:
             text: "Bobina 4"
             text_font: t12
-            text_color: 0x667085
+            text_color: 0x475467
             x: 20
             y: 376
         - bar:
@@ -3445,15 +3933,17 @@ lvgl:
                   y: 26
                   width: 360
                   long_mode: DOT
+                  height: 26
               - label:
                   id: lbl_med_art
                   text: ""
                   text_font: t14
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 78
                   y: 58
                   width: 360
                   long_mode: DOT
+                  height: 18
         - button:
             x: 60
             y: 196
@@ -3552,7 +4042,7 @@ lvgl:
               - label:
                   text: "\U000F057E"
                   text_font: mdi_26
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 18
                   y: 28
               - slider:
@@ -3590,7 +4080,7 @@ lvgl:
               - label:
                   text: "Denon"
                   text_font: t12
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 380
                   y: 52
                   width: 56
@@ -3667,7 +4157,7 @@ lvgl:
                   id: lbl_ev2_sub
                   text: ""
                   text_font: t18
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 24
                   y: 190
                   width: 404
@@ -3728,7 +4218,7 @@ lvgl:
               - label:
                   text: "Salotto"
                   text_font: t18
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 24
                   y: 22
               - label:
@@ -3757,7 +4247,7 @@ lvgl:
               - label:
                   text: "Caverna"
                   text_font: t18
-                  text_color: 0x667085
+                  text_color: 0x475467
                   x: 24
                   y: 22
               - label:
@@ -3828,7 +4318,7 @@ lvgl:
                   scrollable: false
                   id: tab_nw
                   bg_opa: TRANSP
-                  text_color: 0x667085
+                  text_color: 0x475467
                   checked:
                     bg_opa: COVER
                     bg_color: 1054760
@@ -3866,7 +4356,7 @@ lvgl:
                   scrollable: false
                   id: tab_sp
                   bg_opa: TRANSP
-                  text_color: 0x667085
+                  text_color: 0x475467
                   checked:
                     bg_opa: COVER
                     bg_color: 1054760
@@ -4204,7 +4694,7 @@ lvgl:
               - script.execute: sblocca
               - light.turn_on:
                   id: back
-                  brightness: 100%
+                  brightness: !lambda 'return isnan(id(n_luce_att).state) ? 1.0f : id(n_luce_att).state/100.0f;'
         - obj:
             x: 0
             y: 0

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente di casa</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1b1d21; --muted: #6a7280;
+    --me: #2f6df6; --me-text: #ffffff; --bot: #e9ecf1; --line: #dde1e8;
+    --ok: #1f9d55; --bad: #d64545; --size: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101215; --card: #181b20; --text: #eceef2; --muted: #98a1b0;
+      --me: #3b78ff; --me-text: #ffffff; --bot: #232830; --line: #2a2f38;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 18px; margin: 0; flex: 1; font-weight: 600; }
+  body.embed header { padding: 6px 10px; justify-content: flex-end; }
+  body.embed header h1 { display: none; }
+  body.embed .tools button { padding: 4px 9px; font-size: 13px; }
+  body.embed main { padding: 10px; gap: 8px; }
+  body.embed .bubble { padding: 8px 13px; }
+  body.embed footer { padding: 8px 10px; }
+  body.embed .empty div:first-child { font-size: 22px !important; }
+  body.embed .empty { font-size: 13px; }
+  body.embed .bubble { padding: 6px 11px; border-radius: 14px; line-height: 1.35; }
+  body.embed .meta { font-size: 11px; margin: 2px 6px 0; }
+  body.embed .meta button { font-size: 11px; padding: 1px 6px; }
+  body.embed .chip { font-size: 12px; padding: 4px 10px; }
+  body.embed .chips { padding-bottom: 6px; gap: 6px; }
+  body.embed .tabs button { font-size: 11px; padding: 3px 8px; }
+  body.embed textarea { font-size: 15px; padding: 7px 12px; min-height: 38px; border-radius: 12px; }
+  body.embed #send { font-size: 15px; height: 38px; padding: 0 16px; border-radius: 12px; }
+  body.embed .tools button { padding: 3px 8px; font-size: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  .tools { display: flex; gap: 6px; }
+  button {
+    font: inherit; color: var(--text); background: var(--bot); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer;
+  }
+  button:hover { filter: brightness(0.97); }
+  button.on { background: var(--me); color: var(--me-text); border-color: transparent; }
+  main {
+    flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    max-width: 900px; width: 100%; margin: 0 auto;
+  }
+  .empty { margin: auto; text-align: center; color: var(--muted); font-size: 16px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 8px; max-width: 900px; margin: 0 auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { border-radius: 999px; font-size: 14px; padding: 6px 12px; white-space: nowrap; flex: none; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; padding: 0 0 6px; max-width: 900px; margin: 0 auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; border-radius: 8px; font-size: 12px; padding: 4px 9px; white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; cursor: pointer; }
+  .tabs button.on { background: var(--card); color: var(--text); border-color: var(--muted); font-weight: 600; }
+  .msg { display: flex; flex-direction: column; max-width: 85%; }
+  .msg.me { align-self: flex-end; align-items: flex-end; }
+  .msg.bot { align-self: flex-start; }
+  .bubble {
+    padding: 12px 16px; border-radius: 18px; font-size: var(--size); line-height: 1.45;
+    white-space: pre-wrap; word-wrap: break-word;
+  }
+  .me .bubble { background: var(--me); color: var(--me-text); border-bottom-right-radius: 6px; }
+  .bot .bubble { background: var(--bot); border-bottom-left-radius: 6px; }
+  .bot .bubble.err { background: var(--bad); color: #fff; }
+  .meta { font-size: 12px; color: var(--muted); margin: 4px 8px 0; display: flex; gap: 10px; }
+  .meta button { padding: 2px 8px; font-size: 12px; border-radius: 8px; }
+  .typing { display: inline-flex; gap: 5px; padding: 6px 2px; }
+  .typing i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); animation: b 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+  footer { background: var(--card); border-top: 1px solid var(--line); padding: 12px 16px; }
+  form { max-width: 900px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+  textarea {
+    flex: 1; font: inherit; font-size: 18px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; resize: none;
+    max-height: 140px; outline: none; overflow-y: hidden; line-height: 1.3; min-height: 44px;
+  }
+  textarea:focus { border-color: var(--me); }
+  #send { background: var(--me); color: var(--me-text); border: none; font-size: 17px; padding: 0 20px; height: 44px; border-radius: 14px; }
+  #send:disabled { opacity: .5; cursor: default; }
+
+  /* ---- Pannello Memoria e promemoria (v7) ---- */
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); z-index: 30; display: flex; flex-direction: column;
+    background: var(--card); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.18); }
+  .drawer[hidden] { display: none; }
+  .drawer-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .drawer-head strong { flex: 1; font-size: 16px; }
+  .drawer input[type=search] { margin: 8px 12px 0; font: inherit; font-size: 15px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none; }
+  .drawer input[type=search]:focus { border-color: var(--me); }
+  .dtabs { display: flex; gap: 6px; padding: 8px 12px 4px; }
+  .dtabs button { flex: 1; font-size: 14px; padding: 6px 8px; }
+  .dtabs button.on { background: var(--me); color: var(--me-text); border-color: transparent; }
+  #memList { list-style: none; margin: 0; padding: 4px 12px 12px; overflow-y: auto; flex: 1; }
+  #memList li { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  #memList .txt { flex: 1; font-size: 15px; line-height: 1.35; word-break: break-word; }
+  #memList .when { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #memList .late { color: var(--bad); }
+  #memList .del { flex: none; padding: 2px 9px; font-size: 15px; border-radius: 8px; }
+  #memList li.gone { opacity: .75; }
+  #memList li.gone .txt { text-decoration: line-through; color: var(--muted); }
+  #memList .vuoto { color: var(--muted); text-align: center; padding: 24px 0; border: 0; display: block; }
+  #memMsg { padding: 6px 12px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); min-height: 28px; }
+  body.embed .drawer { width: 100%; border-left: 0; }
+  body.embed .drawer-head { padding: 6px 10px; }
+  body.embed #memList .txt { font-size: 13px; }
+  body.embed .drawer input[type=search] { font-size: 13px; padding: 6px 10px; }
+</style>
+<script>(function(){try{var q=new URLSearchParams(location.search).get("k");if(q)sessionStorage.setItem("chatk",q);}catch(e){}
+var K=sessionStorage.getItem("chatk")||"";if(!K)return;
+var f=window.fetch;window.fetch=function(u,o){o=o||{};o.headers=Object.assign({},o.headers||{},{"X-Chat-Key":K});return f.call(this,u,o);};
+var A=window.Audio;window.Audio=function(u){if(typeof u==="string"&&u.indexOf("/api/")===0)u+=(u.indexOf("?")<0?"?":"&")+"k="+encodeURIComponent(K);return new A(u);};})();</script>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot" title="Collegamento a Home Assistant"></span>
+  <h1>Assistente di casa</h1>
+  <div class="tools">
+    <button id="smaller" title="Testo più piccolo">A−</button>
+    <button id="bigger" title="Testo più grande">A+</button>
+    <button id="speak" title="Leggi le risposte ad alta voce">🔊 Voce</button>
+    <button id="memBtn" title="Memoria e promemoria">🧠 Memoria</button>
+    <button id="clear" title="Nuova conversazione">Nuova</button>
+  </div>
+</header>
+
+<main id="chat"></main>
+
+<aside id="mem" class="drawer" hidden aria-label="Memoria e promemoria">
+  <div class="drawer-head">
+    <strong>🧠 Memoria e promemoria</strong>
+    <button id="memRefresh" title="Aggiorna">↻</button>
+    <button id="memClose" title="Chiudi">✕</button>
+  </div>
+  <input id="memQ" type="search" placeholder="Cerca per parola chiave…" autocomplete="off">
+  <div class="dtabs">
+    <button id="tabRic" class="on">Ricordi <span id="nRic"></span></button>
+    <button id="tabPro">Promemoria <span id="nPro"></span></button>
+  </div>
+  <ul id="memList"></ul>
+  <div id="memMsg"></div>
+</aside>
+
+<footer>
+  <div class="tabs" id="tabs"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form">
+    <button type="button" id="mic" title="Detta la domanda" hidden>🎤</button>
+    <textarea id="input" rows="1" placeholder="Scrivi qui…"></textarea>
+    <button id="send" type="submit">Invia</button>
+  </form>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Impostazioni che puoi cambiare -------------------------------------
+  // Gruppi di frasi rapide: una riga di schede e sotto i chip del gruppo scelto.
+  var SUGGERIMENTI = [
+    { nome: "☀️ Oggi", frasi: ["Briefing del giorno", "Che tempo fa oggi e domani?", "Cosa ho in calendario questa settimana?", "È festa domani?"] },
+    { nome: "🏠 Casa", frasi: ["Come stanno le batterie?", "Che temperature ci sono in casa?", "Quanta energia stiamo consumando?", "Come sta il NAS?"] },
+    { nome: "🧹 Comandi", frasi: ["Modalità cinema", "Esco di casa", "Aspira la cucina", "Lava la sala da pranzo"] },
+    { nome: "🖨️ 3D", frasi: ["Come va la stampa?", "Quali bobine stanno per finire?", "Ultima stampa fatta?", "Quanto filamento ho in totale?"] },
+    { nome: "📝 Liste", frasi: ["Cosa devo fare?", "Lista della spesa", "Cose da stampare", "Ricordami domani alle 18 di "] },
+    { nome: "💶 Utili", frasi: ["Quanto valgono 100 franchi in euro?", "Ultime notizie RSI", "Quando è Pasqua?", "Metti Rete Tre sul Denon"] }
+  ];
+  var CHIAVE = "assistente-web-v2";   // nome dove salva cronologia e preferenze nel browser
+
+  // ---- Elementi ----------------------------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  var chat = $("chat"), input = $("input"), form = $("form"), sendBtn = $("send");
+  var dot = $("dot"), speakBtn = $("speak"), micBtn = $("mic");
+
+  if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+
+  // ---- Stato salvato nel browser -----------------------------------------
+  var stato = { messaggi: [], cid: null, size: document.body.classList.contains("embed") ? 15 : 18, voce: false, gruppo: 0 };
+  try {
+    var salvato = JSON.parse(localStorage.getItem(CHIAVE) || "null");
+    if (salvato) stato = Object.assign(stato, salvato); stato.messaggi = []; stato.cid = null; try { var bf = decodeURIComponent((location.hash.match(/b=(.*)/)||[])[1]||""); if (bf) stato.messaggi.push({ruolo:"bot", testo:bf, ts:Date.now()}); } catch (e) {}
+  } catch (e) { /* senza memoria locale funziona lo stesso */ }
+  function salva() {
+    try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch (e) { /* ignora */ }
+  }
+
+  // ---- Disegno -----------------------------------------------------------
+  function ora(ts) {
+    var d = new Date(ts);
+    return d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  }
+  function bolla(m) {
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + (m.ruolo === "io" ? "me" : "bot");
+    var b = document.createElement("div");
+    b.className = "bubble" + (m.errore ? " err" : "");
+    b.textContent = m.testo;
+    wrap.appendChild(b);
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.appendChild(document.createTextNode(ora(m.ts)));
+    if (m.ruolo !== "io" && !m.errore) {
+      var leggi = document.createElement("button");
+      leggi.textContent = "🔊 Leggi";
+      leggi.onclick = function () { parla(m.testo); };
+      var copia = document.createElement("button");
+      copia.textContent = "Copia";
+      copia.onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(m.testo);
+        copia.textContent = "Copiato";
+        setTimeout(function () { copia.textContent = "Copia"; }, 1200);
+      };
+      meta.appendChild(leggi); meta.appendChild(copia);
+    }
+    wrap.appendChild(meta);
+    return wrap;
+  }
+  function disegna() {
+    document.documentElement.style.setProperty("--size", stato.size + "px");
+    speakBtn.classList.toggle("on", stato.voce);
+    chat.innerHTML = "";
+    if (!stato.messaggi.length) {
+      var v = document.createElement("div");
+      v.className = "empty";
+      v.innerHTML = "<div style='font-size:40px'>🏠</div><div>Chiedimi qualcosa sulla casa,<br>per esempio: accendi la luce della cucina.</div>";
+      chat.appendChild(v);
+    } else {
+      stato.messaggi.forEach(function (m) { chat.appendChild(bolla(m)); });
+    }
+    var ultimo = stato.messaggi[stato.messaggi.length - 1];
+    var bs = chat.querySelectorAll(".msg.bot");
+    var ub = bs.length ? bs[bs.length - 1] : null;
+    if (ultimo && ultimo.ruolo === "bot" && ub && ub.offsetHeight > chat.clientHeight * 0.4) {
+      chat.scrollTop = ub.getBoundingClientRect().top - chat.getBoundingClientRect().top + chat.scrollTop - 8;
+    } else {
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }
+
+  var chipsBox = $("chips"), tabsBox = $("tabs");
+  function disegnaChip() {
+    var g = Math.min(stato.gruppo || 0, SUGGERIMENTI.length - 1);
+    tabsBox.innerHTML = ""; chipsBox.innerHTML = "";
+    SUGGERIMENTI.forEach(function (gr, i) {
+      var t = document.createElement("button");
+      t.textContent = gr.nome;
+      if (i === g) t.className = "on";
+      t.onclick = function () { stato.gruppo = i; salva(); disegnaChip(); };
+      tabsBox.appendChild(t);
+    });
+    SUGGERIMENTI[g].frasi.forEach(function (s) {
+      var b = document.createElement("button");
+      b.className = "chip"; b.textContent = s;
+      b.onclick = function () { invia(s); };
+      chipsBox.appendChild(b);
+    });
+  }
+  disegnaChip();
+
+  // ---- Lettura ad alta voce (funziona anche in http) ----------------------
+  var audioOra = null;
+  var parlaId = 0, codaAudio = [];
+  function ferma() {
+    parlaId++;
+    codaAudio.forEach(function (x) { try { x.pause(); } catch (e) {} });
+    codaAudio = [];
+    if (audioOra) { audioOra.pause(); audioOra = null; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+  function parlaBrowser(testo) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(testo);
+    u.lang = "it-IT";
+    var voci = window.speechSynthesis.getVoices().filter(function (x) { return x.localService && x.lang && x.lang.indexOf("it") === 0; });
+    if (!voci.length) return;
+    u.voice = voci[0];
+    window.speechSynthesis.speak(u);
+  }
+  // Prima prova la voce di Home Assistant (la stessa dell'assistente); se non c'e', usa quella del browser.
+  function parla(testo) {
+    ferma();
+    var tok = parlaId;
+    var parti = (String(testo).match(/[^.!?\n]+[.!?]*/g) || [String(testo)]).map(function (x) { return x.trim(); }).filter(Boolean);
+    var uniti = [];
+    parti.forEach(function (x) {
+      if (uniti.length && uniti[uniti.length - 1].length < 40) uniti[uniti.length - 1] += " " + x; else uniti.push(x);
+    });
+    if (!uniti.length) return;
+    // Un file audio per frase: la prima parte appena e' pronta, le altre si preparano mentre si ascolta.
+    codaAudio = uniti.map(function (x) {
+      var a = new Audio("/api/tts?text=" + encodeURIComponent(x));
+      a.preload = "auto";
+      return a;
+    });
+    function ripiego(i) { if (tok === parlaId) { parlaBrowser(uniti.slice(i).join(" ")); } }
+    function vai(i) {
+      if (tok !== parlaId) return;
+      if (i >= codaAudio.length) { audioOra = null; return; }
+      var a = codaAudio[i];
+      audioOra = a;
+      a.onended = function () { vai(i + 1); };
+      a.onerror = function () { ripiego(i); };
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { ripiego(i); });
+    }
+    vai(0);
+  }
+
+  // ---- Radio sul PC: suona nel browser, senza passare da HA -------------------
+  var STAZIONI = [
+    { nome: "Rete Uno", re: /rete (uno|1)\b/, url: "https://stream.srg-ssr.ch/m/reteuno/mp3_128" },
+    { nome: "Rete Due", re: /rete (due|2)\b/, url: "https://stream.srg-ssr.ch/m/retedue/mp3_128" },
+    { nome: "Rete Tre", re: /rete (tre|3)\b/, url: "https://stream.srg-ssr.ch/m/retetre/mp3_128" },
+    { nome: "RTL 102.5", re: /rtl/, url: "https://streamingv2.shoutcast.com/rtl-1025" }
+  ];
+  var radioAudio = null;
+  function radioPc(testo) {
+    var t = testo.toLowerCase().replace(/[.,!?]/g, " ").replace(/\s+/g, " ");
+    var altroLettore = /\b(denon|impianto|stereo|amplificatore|tv|televisione|televisore|tele|lg|sala|soggiorno|salotto|cucina|camera)\b/.test(t);
+    var dicePc = /\b(sul|su|nel)( mio| il)? (pc|computer|portatile|browser)\b/.test(t);
+    // Senza lettore indicato la radio suona sul PC (e' il lettore di questa pagina).
+    if (!dicePc && altroLettore) return null;
+    if (/\b(ferma|spegni|stoppa|interrompi|togli|metti in pausa)\b/.test(t) && /(radio|musica)/.test(t)) {
+      if (!dicePc && !radioAudio) return null;
+      if (radioAudio) { radioAudio.pause(); radioAudio = null; return "Ok, ho fermato la radio sul PC."; }
+      return "Sul PC non c'è nessuna radio accesa.";
+    }
+    if (!/\b(metti|accendi|avvia|fai partire|fammi sentire|ascolta)\b/.test(t)) return null;
+    for (var i = 0; i < STAZIONI.length; i++) {
+      if (STAZIONI[i].re.test(t)) {
+        if (radioAudio) radioAudio.pause();
+        radioAudio = new Audio(STAZIONI[i].url);
+        radioAudio.play().catch(function () {});
+        return "Ok, metto " + STAZIONI[i].nome + " sul PC.";
+      }
+    }
+    return null;
+  }
+
+  // ---- Invio della domanda -----------------------------------------------
+  var occupato = false;
+  function invia(testo) {
+    testo = (testo || "").trim();
+    if (!testo || occupato) return;
+    occupato = true; sendBtn.disabled = true;
+    stato.messaggi.push({ ruolo: "io", testo: testo, ts: Date.now() });
+    var rp = radioPc(testo);
+    if (rp) {
+      stato.messaggi.push({ ruolo: "bot", testo: rp, ts: Date.now() });
+      occupato = false; sendBtn.disabled = false;
+      salva(); disegna(); 
+      return;
+    }
+    salva(); disegna();
+
+    var attesa = document.createElement("div");
+    attesa.className = "msg bot";
+    attesa.innerHTML = "<div class='bubble'><span class='typing'><i></i><i></i><i></i></span></div>";
+    chat.appendChild(attesa);
+    chat.scrollTop = chat.scrollHeight;
+
+    fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: testo, conversation_id: stato.cid })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          stato.cid = res.j.conversation_id || stato.cid;
+          stato.messaggi.push({ ruolo: "bot", testo: res.j.text, ts: Date.now() });
+          if (stato.voce) parla(res.j.text);
+        } else {
+          stato.messaggi.push({ ruolo: "bot", testo: res.j.error || "Errore", ts: Date.now(), errore: true });
+        }
+      })
+      .catch(function () {
+        stato.messaggi.push({ ruolo: "bot", testo: "Il server dell'assistente non risponde.", ts: Date.now(), errore: true });
+      })
+      .then(function () {
+        occupato = false; sendBtn.disabled = false;
+        stato.messaggi = stato.messaggi.slice(-100);
+        salva(); disegna(); 
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = input.value;
+    input.value = ""; autoAltezza();
+    invia(t);
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+  function autoAltezza() {
+    input.style.height = "auto";
+    var h = Math.min(input.scrollHeight, 140);
+    input.style.height = h + "px";
+    input.style.overflowY = input.scrollHeight > 140 ? "auto" : "hidden";
+  }
+  input.addEventListener("input", autoAltezza);
+
+  // ---- Pulsanti ----------------------------------------------------------
+  $("bigger").onclick = function () { stato.size = Math.min(40, stato.size + 2); salva(); disegna(); };
+  $("smaller").onclick = function () { stato.size = Math.max(14, stato.size - 2); salva(); disegna(); };
+  speakBtn.onclick = function () {
+    stato.voce = !stato.voce; salva(); disegna();
+    if (!stato.voce) ferma();
+  };
+  $("clear").onclick = function () {
+    stato.messaggi = []; stato.cid = null; salva(); disegna();
+    ferma();
+  };
+
+  // ---- Dettatura (solo dove il browser la permette: https o localhost) ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && window.isSecureContext) {
+    micBtn.hidden = false;
+    var rec = new SR(); rec.lang = "it-IT"; rec.interimResults = false;
+    rec.onresult = function (e) { invia(e.results[0][0].transcript); };
+    rec.onend = function () { micBtn.classList.remove("on"); };
+    micBtn.onclick = function () { micBtn.classList.add("on"); rec.start(); };
+  }
+
+
+  // ---- Pannello Memoria e promemoria (v7) ---------------------------------
+  var memTab = "ricordi", memDati = null, memPend = {};
+  var MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  var GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+  function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function dataBreve(iso, conGiorno) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || "";
+    var s = (conGiorno ? GIORNI_BREVI[d.getDay()] + " " : "") + d.getDate() + " " + MESI_BREVI[d.getMonth()];
+    if (d.getFullYear() !== new Date().getFullYear()) s += " " + d.getFullYear();
+    return s;
+  }
+  function oraBreve(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function memMsg(t) { $("memMsg").textContent = t || ""; }
+  function apriMem() { $("mem").hidden = false; caricaMem(); $("memQ").focus(); }
+  function chiudiMem() { $("mem").hidden = true; }
+  function caricaMem() {
+    memMsg("Carico…");
+    fetch("/api/memoria_lista").then(function (r) { return r.json(); }).then(function (j) {
+      memDati = j; memMsg(""); disegnaMem();
+    }).catch(function () { memMsg("Non riesco a leggere la memoria: il server non risponde."); });
+  }
+  function disegnaMem() {
+    var lista = $("memList"), q = norm($("memQ").value);
+    lista.innerHTML = "";
+    $("tabRic").className = memTab === "ricordi" ? "on" : "";
+    $("tabPro").className = memTab === "promemoria" ? "on" : "";
+    if (!memDati) return;
+    var ric = memDati.ricordi || [], pro = memDati.promemoria || [];
+    $("nRic").textContent = "(" + ric.length + ")";
+    $("nPro").textContent = "(" + pro.length + ")";
+    var righe = (memTab === "ricordi" ? ric : pro).filter(function (x) {
+      return !q || norm(x.testo + " " + (x.quando ? dataBreve(x.quando, true) : "")).indexOf(q) >= 0;
+    });
+    if (!righe.length) {
+      var v = document.createElement("li"); v.className = "vuoto";
+      v.textContent = q ? "Niente con questa parola." : (memTab === "ricordi" ? "Nessun ricordo salvato." : "Nessun promemoria.");
+      lista.appendChild(v); return;
+    }
+    righe.forEach(function (x) {
+      var tipo = memTab === "ricordi" ? "ricordo" : "promemoria", chiave = tipo + x.id;
+      var li = document.createElement("li"), txt = document.createElement("span"), b = document.createElement("button");
+      txt.className = "txt"; txt.textContent = x.testo;
+      var w = document.createElement("span"); w.className = "when";
+      if (x.quando) { w.textContent = dataBreve(x.quando, true) + " · " + oraBreve(x.quando) + (x.scaduto ? " · scaduto" : ""); if (x.scaduto) w.className += " late"; }
+      else w.textContent = "salvato il " + dataBreve(x.creato);
+      txt.appendChild(w);
+      li.appendChild(txt);
+      if (memPend[chiave]) {
+        li.className = "gone"; b.textContent = "Annulla";
+        b.onclick = function () { clearTimeout(memPend[chiave]); delete memPend[chiave]; memMsg(""); disegnaMem(); };
+      } else {
+        b.className = "del"; b.textContent = "🗑"; b.title = "Elimina";
+        b.onclick = function () { elimina(tipo, x.id, chiave); };
+      }
+      li.appendChild(b); lista.appendChild(li);
+    });
+  }
+  function elimina(tipo, id, chiave) {
+    memMsg("Eliminato: hai 5 secondi per annullare.");
+    memPend[chiave] = setTimeout(function () {
+      fetch("/api/memoria_elimina", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, id: id }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          delete memPend[chiave];
+          if (j.ok) {
+            var arr = tipo === "ricordo" ? memDati.ricordi : memDati.promemoria;
+            for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { arr.splice(i, 1); break; }
+            memMsg("Eliminato.");
+          } else memMsg("Non riuscito: " + (j.error || "errore"));
+          disegnaMem();
+        }).catch(function () { delete memPend[chiave]; memMsg("Non riuscito: il server non risponde."); disegnaMem(); });
+    }, 5000);
+    disegnaMem();
+  }
+  $("memBtn").onclick = apriMem;
+  $("memClose").onclick = chiudiMem;
+  $("memRefresh").onclick = caricaMem;
+  $("tabRic").onclick = function () { memTab = "ricordi"; disegnaMem(); };
+  $("tabPro").onclick = function () { memTab = "promemoria"; disegnaMem(); };
+  $("memQ").addEventListener("input", disegnaMem);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("mem").hidden) chiudiMem(); });
+
+  // ---- Stato del collegamento a Home Assistant ---------------------------
+  function controlla() {
+    fetch("/api/health").then(function (r) { return r.json(); }).then(function (j) {
+      dot.className = "dot " + (j.ok ? "ok" : "bad");
+      dot.title = j.ok ? "Tutto ok" : ("Problema: " + ((j.problemi || []).join(", ") || "servizio non raggiungibile"));
+    }).catch(function () { dot.className = "dot bad"; dot.title = "Server non raggiungibile"; });
+  }
+  controlla(); setInterval(controlla, 30000);
+
+  disegna();
+})();
+</script>
+</body>
+</html>
