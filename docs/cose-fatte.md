@@ -70,5 +70,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Servizio foto protetto da chiave, servizi interni raggiungibili solo da chi ne ha bisogno, credenziali rinnovate.
 - Container riuniti in un'unica configurazione con versioni fissate; aggiornati ESPHome e Uptime Kuma.
 - Firmware dello schermo aggiornato e compilato, **ancora da caricare** sul dispositivo.
+- Ricontrollo di sicurezza dopo le correzioni: superato.
+
+## 22 dic · Avvisi del server sul telefono
+- Home Assistant può ricevere gli avvisi del server di casa e mandarli sul telefono, con priorità alta per gli errori. Provato dal lato di Home Assistant, **manca la configurazione sul server**.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
