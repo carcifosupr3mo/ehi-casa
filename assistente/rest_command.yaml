@@ -1,6 +1,6 @@
 # Destinazione: sostituisce l'intero blocco rest_command: in /config/configuration.yaml (v7).
 # Voci: update_spool, spoolman_update, web_search, wikipedia_it_summary, filamenti_* (sempre dal vivo, usati per lo spegnimento sicuro)
-# e le assistente_* che chiamano il server del CT 210 (porta 8090). Novità v7: assistente_gestionale, assistente_lista, assistente_info, assistente_web, assistente_memoria
+# e le assistente_* che chiamano il server di casa (porta 8090). Novità v7: assistente_gestionale, assistente_lista, assistente_info, assistente_web, assistente_memoria
 # (usate dalle funzioni accorpate di Extended OpenAI). Dopo averlo incollato: controlla la configurazione e RIAVVIA Home Assistant.
 rest_command:
  update_spool:

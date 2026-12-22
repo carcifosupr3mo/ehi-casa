@@ -9,7 +9,7 @@
 *Il "cerchio" che compare sullo schermo quando l'assistente ascolta (anteprima di progetto).*
 
 ## L'idea
-Gli assistenti commerciali sono comodi, ma manda tutto nel cloud e capisce l'italiano a metà. Qui l'obiettivo è un assistente che:
+Gli assistenti commerciali sono comodi, ma mandano tutto nel cloud e capiscono l'italiano a metà. Qui l'obiettivo è un assistente che:
 - risponde **subito** ai comandi di tutti i giorni, senza interpellare un'IA;
 - usa un modello linguistico solo quando la richiesta è davvero complessa;
 - dice chiaramente quando qualcosa non funziona, invece di fingere di aver eseguito un'azione;
@@ -19,9 +19,9 @@ Gli assistenti commerciali sono comodi, ma manda tutto nel cloud e capisce l'ita
 ![Architettura](assets/architettura.svg)
 
 1. **Ingresso**: la voce arriva da un satellite con microfono, oppure da una pagina chat o dall'app di Home Assistant. Il riconoscimento vocale (Whisper) gira in casa.
-2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA.
-3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron) che dispone di una quindicina di funzioni: comandare dispositivi, leggere stati, calendario, memoria, ricerca web, Wikipedia. Se non risponde, c'è una riserva su un modello locale (Ollama).
-4. **Risposta**: testo e voce naturale in italiano (Edge TTS). Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
+2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA. Anche **calendario, liste, promemoria e memoria** rispondono così, sul server di casa: il modello linguistico esterno non li riceve più.
+3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Se non risponde, c'è una riserva su un modello locale (Ollama).
+4. **Risposta**: testo e voce naturale in italiano (Edge TTS). Nella pagina chat le risposte personali sono lette da una voce che gira in casa (Piper). Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
 
 Approfondimento: [docs/architettura.md](docs/architettura.md).
 
@@ -37,12 +37,15 @@ Approfondimento: [docs/architettura.md](docs/architettura.md).
 - **Locale prima, IA dopo.** Più comandi si risolvono senza IA, più l'assistente è veloce e prevedibile.
 - **Onestà.** Un errore del modello viene mostrato come errore.
 - **Sicurezza ragionevole.** I servizi web rifiutano richieste da pagine esterne, la chat richiede una chiave, i segreti stanno solo in file con permessi stretti, le immagini Docker sono fissate a una versione precisa, i testi presi dal web sono trattati come dati non fidati, il monitoraggio ha accesso in sola lettura.
+- **L'IA può fare solo ciò che è in elenco.** Comanda un elenco fisso di dispositivi, con servizi e parametri controllati uno per uno; tutto il resto viene rifiutato. Se in una richiesta ha letto un testo dal web, in quella stessa richiesta non esegue comandi.
+- **I dati personali non vanno all'IA esterna.** Calendario, liste, promemoria e memoria li gestisce il server di casa, senza passare dal modello linguistico esterno.
 - **Si verifica prima di dire "fatto".** Esempio: per il monitoraggio abbiamo spento di proposito un servizio e controllato che l'avviso arrivasse.
 - **Backup automatici** di Home Assistant e dei server.
 
 ## Stato del progetto
-**Fatto e provato**: corsia veloce, agente IA con riserva, pagina chat, schermo touch, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
-**Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale (scritto e compilato), pagina "sta parlando" dello schermo.
+**Fatto e provato**: corsia veloce, agente IA con riserva, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
+**Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
+**Pronto, da caricare**: l'ultimo aggiornamento del firmware dello schermo (compilato, non ancora installato).
 **Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D (i file STL verranno aggiunti qui), prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
@@ -56,7 +59,7 @@ ESP32-S3 con microfono INMP441, amplificatore MAX98357A e altoparlante da 3 W, p
 ```
 README.md
 docs/         architettura e registro delle cose fatte
-assistente/   prompt, funzioni IA, risposte locali, server chat
+assistente/   prompt, funzioni IA, risposte locali e personali
 firmware/     schermo touch e satellite vocale (ESPHome)
 assets/       immagini e schemi
 LICENSE       MIT

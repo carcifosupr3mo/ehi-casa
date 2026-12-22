@@ -2,7 +2,7 @@
 import textwrap
 APIKEY="!secret api_key"
 P="p1s_SERIALE"
-VAC="vacuum.xiaomi_robot_vacuum_x20"
+VAC="vacuum.robot"
 V="xiaomi_robot_vacuum_x20"
 class L:
     def __init__(s,c): s.c=c
@@ -71,7 +71,7 @@ for sz in (22,24,26,32,40,56,96):
 def mdi(n): return "\\U000"+CP[n]
 def icon_text(n): return mdi(n)
 # ---- dati
-lights=[("l_lampada","Lampada","light.rgbw2_lampada","bulb"),("l_tv","TV","light.rgbw2_tv","tv"),("l_libreria","Libreria","light.caverna_led_libreria","strip"),("l_letto","Letto Luca","light.luca_led_letto","bed"),("l_scriv","Scrivania Luca","light.luca_led_scrivania","lamp"),("l_albero","Albero","light.twinkly_f72325_albero_black","tree"),("l_entrata","Entrata","light.twinkly_58cc89_entrata","group"),("l_natale","Natale","light.natale","tree")]
+lights=[("l_lampada","Lampada","light.rgbw2_lampada","bulb"),("l_tv","TV","light.rgbw2_tv","tv"),("l_libreria","Libreria","light.caverna_led_libreria","strip"),("l_letto","Letto Luca","light.luca_led_letto","bed"),("l_scriv","Scrivania Luca","light.luca_led_scrivania","lamp"),("l_albero","Albero","light.luci_natale_albero_black","tree"),("l_entrata","Entrata","light.luci_natale_entrata","group"),("l_natale","Natale","light.natale","tree")]
 rooms=[(1,"Cucina",123,65),(2,"WC",235,165),(3,"Scale -1",217,63),(4,"Pranzo",95,163),(5,"Atrio",203,94),(6,"Salotto",188,162)]
 MAPX,MAPY=100,122
 o=[]
@@ -475,7 +475,7 @@ for i in range(1,5):
 '''))
 S.append('''  - platform: homeassistant
     id: s_vol
-    entity_id: media_player.denon_avr_x2600h
+    entity_id: media_player.amplificatore
     attribute: volume_level
     on_value:
       - lvgl.label.update:
@@ -826,7 +826,7 @@ med=[*header("Musica"),
      on_release=R('''- homeassistant.action:
     action: media_player.volume_set
     data:
-      entity_id: media_player.denon_avr_x2600h
+      entity_id: media_player.amplificatore
       volume_level: !lambda 'return str_sprintf("%.2f", lv_slider_get_value(id(sl_vol))/100.0f);'
 '''))),
    lab("--","t20",DARK,x=380,y=24,id="lbl_med_vol",width=56,ta="RIGHT"),lab("Denon","t12",GRAY,x=380,y=52,width=56,ta="RIGHT")])]

@@ -1,8 +1,8 @@
 # Destinazione in HA: /config/packages/casa_locale.yaml  (versione 7, sostituisce il file intero)
 # Risposte immediate senza IA: sensori interni (rest + template), intent_script e script delle routine.
 # I sensori si chiamano sensor.locale_* e NON vanno esposti ad Assist (niente device_class, quindi HA non li espone da solo).
-# switch.bambu_p1s resta NON esposto. Entità reali già verificate: luci rgbw2_lampada e rgbw2_tv, Denon denon_avr_x2600h_2 (sorgente "TV Audio"),
-# aspirapolvere vacuum.xiaomi_robot_vacuum_x20 (integrazione Dreame, stanze: cucina 1, pranzo 4, atrio 5, salotto 6; WC e scale esclusi).
+# switch.presa_stampante resta NON esposto. Entità reali già verificate: luci rgbw2_lampada e rgbw2_tv, Denon denon_avr_x2600h_2 (sorgente "TV Audio"),
+# aspirapolvere vacuum.robot (integrazione Dreame, stanze: cucina 1, pranzo 4, atrio 5, salotto 6; WC e scale esclusi).
 # Novità v7: sensor.locale_batterie / locale_temperature / locale_energia / locale_nas (testo pronto da leggere),
 # frasi per cambio, festività, batterie, temperature, energia, NAS, e "lava" oltre ad "aspira" per il robot.
 
@@ -110,7 +110,7 @@ template:
         attributes:
           temperatura_fuori: "{{ state_attr(wx, 'temperature') if wx != '' else none }}"
           condizione_ora: "{{ cond_it.get(states(wx), states(wx)) if wx != '' else none }}"
-          vento_ms: "{{ states('sensor.bthome_sensor_5f27_velocita') | float(0) }}"
+          vento_ms: "{{ states('sensor.stazione_meteo_velocita') | float(0) }}"
           pioggia_oggi: "{{ states('sensor.pioggia_giornaliera') | float(0) }}"
           oggi_condizione: "{{ cond_it.get(oggi.condition, oggi.condition) if oggi is not none else none }}"
           oggi_max: "{{ oggi.temperature if oggi is not none else none }}"
@@ -158,19 +158,19 @@ template:
   - trigger:
       - trigger: state
         entity_id:
-          - sensor.0x00158d0004648f80_humidity
-          - sensor.0x00158d0004648f80_temperature
-          - sensor.0x00158d000464d9d0_humidity
-          - sensor.0x00158d000464d9d0_temperature
-          - sensor.0x00158d000464da12_humidity
-          - sensor.0x00158d000464da12_temperature
-          - sensor.0x00158d000465fe41_humidity
-          - sensor.0x00158d000465fe41_temperature
-          - sensor.a4c1385a161c_humidity
-          - sensor.a4c1385a161c_temperature
-          - sensor.a4c13884e7ef_humidity
-          - sensor.a4c13884e7ef_temperature
-          - sensor.bthome_sensor_5f27_temperatura
+          - sensor.sensore_1_humidity
+          - sensor.sensore_1_temperature
+          - sensor.sensore_2_humidity
+          - sensor.sensore_2_temperature
+          - sensor.sensore_3_humidity
+          - sensor.sensore_3_temperature
+          - sensor.sensore_4_humidity
+          - sensor.sensore_4_temperature
+          - sensor.sensore_5_humidity
+          - sensor.sensore_5_temperature
+          - sensor.sensore_6_humidity
+          - sensor.sensore_6_temperature
+          - sensor.stazione_meteo_temperatura
           - sensor.sensore_temperatura_esempio_relative_humidity_p_2_2
           - sensor.sensore_temperatura_esempio_temperature_p_2_1
           - sensor.sonoff_snzb_02d_temperatura
@@ -183,17 +183,17 @@ template:
       t_salotto: >-
         {%- set e = ['sensor.sensore_temperatura_esempio_temperature_p_2_1'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_temperatura_esempio_relative_humidity_p_2_2'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In salotto {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camera_ms: >-
-        {%- set e = ['sensor.0x00158d0004648f80_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d0004648f80_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera MS {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sensore_1_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_1_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera MS {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camera_anna: >-
-        {%- set e = ['sensor.0x00158d000464d9d0_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000464d9d0_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Anna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sensore_2_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_2_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Anna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camera_luca: >-
-        {%- set e = ['sensor.0x00158d000464da12_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000464da12_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Luca {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sensore_3_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_3_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Luca {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_caverna: >-
-        {%- set e = ['sensor.a4c1385a161c_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.a4c1385a161c_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nella caverna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sensore_5_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_5_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nella caverna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camper: >-
-        {%- set e = ['sensor.sonoff_snzb_02d_temperatura', 'sensor.a4c13884e7ef_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sonoff_snzb_02d_umidita', 'sensor.a4c13884e7ef_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nel camper {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sonoff_snzb_02d_temperatura', 'sensor.sensore_6_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sonoff_snzb_02d_umidita', 'sensor.sensore_6_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nel camper {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_fuori: >-
-        {%- set e = ['sensor.bthome_sensor_5f27_temperatura', 'sensor.0x00158d000465fe41_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.0x00158d000465fe41_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Fuori {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.stazione_meteo_temperatura', 'sensor.sensore_4_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_4_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Fuori {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       muti: >-
         {%- set l = [('salotto', t_salotto), ('camera MS', t_camera_ms), ('camera di Anna', t_camera_anna), ('camera di Luca', t_camera_luca), ('la caverna', t_caverna), ('il camper', t_camper), ('fuori', t_fuori)] -%}
         {{ l | rejectattr(1) | map(attribute=0) | join(', ') }}
@@ -355,13 +355,13 @@ intent_script:
   CasaStampaAccendi:
     action:
       - variables:
-          gia: "{{ is_state('switch.bambu_p1s', 'on') }}"
+          gia: "{{ is_state('switch.presa_stampante', 'on') }}"
           esito: "{{ 'La presa della stampante è già accesa.' if gia else 'Ok, ho acceso la presa della stampante. Tra un minuto sarà pronta.' }}"
       - if: "{{ not gia }}"
         then:
           - action: switch.turn_on
             target:
-              entity_id: switch.bambu_p1s
+              entity_id: switch.presa_stampante
       - stop: ""
         response_variable: esito
     speech:
@@ -377,7 +377,7 @@ intent_script:
           live: "{{ p is not none and p.connected }}"
           stato: "{{ p.gcode_state if p is not none else '' }}"
           ugello: "{{ p.nozzle_temp | float(0) if p is not none else 0 }}"
-          presa_accesa: "{{ is_state('switch.bambu_p1s', 'on') }}"
+          presa_accesa: "{{ is_state('switch.presa_stampante', 'on') }}"
           occupata: "{{ live and (stato in ['RUNNING','PAUSE','PREPARE','SLICING'] or ugello > 50) }}"
           irraggiungibile: "{{ presa_accesa and not live }}"
           bloccato: "{{ occupata or irraggiungibile }}"
@@ -390,7 +390,7 @@ intent_script:
         then:
           - action: switch.turn_off
             target:
-              entity_id: switch.bambu_p1s
+              entity_id: switch.presa_stampante
       - stop: ""
         response_variable: esito
     speech:
@@ -400,7 +400,7 @@ intent_script:
     action:
       - variables:
           urls: "{{ {'rete_uno':'https://stream.srg-ssr.ch/m/reteuno/mp3_128','rete_due':'https://stream.srg-ssr.ch/m/retedue/mp3_128','rete_tre':'https://stream.srg-ssr.ch/m/retetre/mp3_128','rtl_1025':'https://streamingv2.shoutcast.com/rtl-1025'} }}"
-          players: "{{ {'denon':'media_player.denon_avr_x2600h','tv_sala':'media_player.lg_sala_oled65g36la'} }}"
+          players: "{{ {'denon':'media_player.amplificatore','tv_sala':'media_player.tv'} }}"
       - action: media_player.play_media
         target:
           entity_id: "{{ players[lettore] }}"
@@ -415,7 +415,7 @@ intent_script:
     action:
       - action: media_player.media_stop
         target:
-          entity_id: "{{ {'denon':'media_player.denon_avr_x2600h','tv_sala':'media_player.lg_sala_oled65g36la'}[lettore] }}"
+          entity_id: "{{ {'denon':'media_player.amplificatore','tv_sala':'media_player.tv'}[lettore] }}"
         continue_on_error: true
     speech:
       text: "Ok, ho fermato la radio {{ 'sul Denon' if lettore == 'denon' else 'sulla TV' }}."
@@ -506,7 +506,7 @@ intent_script:
           nome: >-
             {{ {"cucina": "la cucina", "pranzo": "la sala da pranzo", "sala": "il salotto", "atrio": "l'atrio"}[stanza] }}
           problema: >-
-            {% if lava and states('sensor.xiaomi_robot_vacuum_x20_mop_pad') != 'installed' %}Non posso lavare: il panno non risulta montato sul robot.{% elif lava and states('sensor.xiaomi_robot_vacuum_x20_low_water_warning') != 'no_warning' %}Non posso lavare: controlla l'acqua nel serbatoio del robot.{% endif %}
+            {% if lava and states('sensor.robot_mop_pad') != 'installed' %}Non posso lavare: il panno non risulta montato sul robot.{% elif lava and states('sensor.robot_low_water_warning') != 'no_warning' %}Non posso lavare: controlla l'acqua nel serbatoio del robot.{% endif %}
           esito: >-
             {% if (problema | string | trim) not in ['', 'None'] %}{{ problema | trim }}{% elif lava %}Ok, faccio lavare {{ nome }} all'aspirapolvere: aspira e lava insieme.{% else %}Ok, faccio pulire {{ nome }} all'aspirapolvere, solo spazzole.{% endif %}
       - if: "{{ (problema | string | trim) in ['', 'None'] }}"
@@ -524,7 +524,7 @@ intent_script:
     action:
       - action: vacuum.return_to_base
         target:
-          entity_id: vacuum.xiaomi_robot_vacuum_x20
+          entity_id: vacuum.robot
         continue_on_error: true
     speech:
       text: "Ok, mando l'aspirapolvere alla base."
@@ -533,14 +533,14 @@ intent_script:
     action:
       - action: select.select_option
         target:
-          entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+          entity_id: select.robot_cleaning_mode
         data:
           option: sweeping
         continue_on_error: true
       - delay: "00:00:02"
       - action: vacuum.start
         target:
-          entity_id: vacuum.xiaomi_robot_vacuum_x20
+          entity_id: vacuum.robot
         continue_on_error: true
     speech:
       text: "Ok, faccio partire l'aspirapolvere in solo spazzole."
@@ -549,7 +549,7 @@ intent_script:
     action:
       - action: vacuum.pause
         target:
-          entity_id: vacuum.xiaomi_robot_vacuum_x20
+          entity_id: vacuum.robot
         continue_on_error: true
     speech:
       text: "Ok, ho messo in pausa l'aspirapolvere."
@@ -617,16 +617,16 @@ script:
         continue_on_error: true
       - action: media_player.turn_on
         target:
-          entity_id: media_player.lg_sala_oled65g36la
+          entity_id: media_player.tv
         continue_on_error: true
       - action: media_player.turn_on
         target:
-          entity_id: media_player.denon_avr_x2600h_2
+          entity_id: media_player.amplificatore
         continue_on_error: true
       - delay: "00:00:04"
       - action: media_player.select_source
         target:
-          entity_id: media_player.denon_avr_x2600h_2
+          entity_id: media_player.amplificatore
         data:
           source: "TV Audio"
         continue_on_error: true
@@ -651,7 +651,7 @@ script:
         then:
           - action: vacuum.start
             target:
-              entity_id: vacuum.xiaomi_robot_vacuum_x20
+              entity_id: vacuum.robot
             continue_on_error: true
 
   casa_aspira_stanza:
@@ -670,13 +670,13 @@ script:
         then:
           - action: select.select_option
             target:
-              entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+              entity_id: select.robot_cleaning_mode
             data:
               option: "{{ 'sweeping_and_mopping' if (modo | default('aspira')) == 'lava' else 'sweeping' }}"
             continue_on_error: true
           - delay: "00:00:02"
           - action: dreame_vacuum.vacuum_clean_segment
             data:
-              entity_id: vacuum.xiaomi_robot_vacuum_x20
+              entity_id: vacuum.robot
               segments: "{{ segmento }}"
             continue_on_error: true

@@ -56,9 +56,19 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Timer vocali funzionanti; finché manca il satellite l'avviso arriva sul telefono.
 - Ricerca sul web più rapida e comandi confermati a voce.
 - Ogni settimana parte un controllo automatico del modello di IA.
+- Verificato l'avviso di fine stampa sul telefono.
 - Prompt dell'assistente più corto e funzioni aggiornate: timer a voce con annullamento onesto, ricerca web anche sui fatti recenti, un solo calendario letto. Provato dai test.
 
 ## 22 dic · Allineamento
 - Documentazione di lavoro riallineata allo stato reale: prompt corto e funzioni compatte come attuali, riserva locale provata, schermo riacceso e aggiornato, annuncio del promemoria all'ora esatta chiuso.
+
+## 22 dic · Sicurezza e dati personali
+- Calendario, liste, promemoria, memoria e briefing rispondono dal server di casa, senza passare dal modello linguistico esterno. Nella chat li legge una voce locale.
+- Agente IA alla versione 10: da 15 a 12 funzioni e prompt aggiornato. Funzioni riviste anche per la riserva locale.
+- L'IA comanda solo i dispositivi di un elenco fisso, con servizi e parametri controllati. Se ha letto un testo dal web, in quella richiesta non esegue comandi.
+- La ricerca web apre solo pagine comparse nei risultati di una ricerca recente.
+- Servizio foto protetto da chiave, servizi interni raggiungibili solo da chi ne ha bisogno, credenziali rinnovate.
+- Container riuniti in un'unica configurazione con versioni fissate; aggiornati ESPHome e Uptime Kuma.
+- Firmware dello schermo aggiornato e compilato, **ancora da caricare** sul dispositivo.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*

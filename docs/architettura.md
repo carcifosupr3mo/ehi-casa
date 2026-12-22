@@ -6,7 +6,8 @@ flowchart LR
   C[Chat web] --> HA
   T[Schermo touch] <--> HA
   HA[Home Assistant OS] -->|frasi note| FAST[Corsia veloce locale]
-  HA -->|richieste complesse| LLM[NVIDIA Nemotron + 15 funzioni]
+  HA -->|richieste complesse| LLM[NVIDIA Nemotron + 12 funzioni]
+  HA -->|calendario, liste, memoria| PRIV[Risposte personali in casa]
   LLM -. riserva .-> OLL[Ollama locale]
   HA --> TTS[Edge TTS italiano]
   subgraph PVE[Proxmox · container HOME]
@@ -28,7 +29,9 @@ flowchart LR
 | Home Assistant OS | Cuore: entità, automazioni, agente di conversazione |
 | Proxmox (container "HOME", Debian + Docker) | Servizi di supporto, 4 GB di RAM |
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
-| Edge TTS (voce Elsa) | Sintesi vocale; Piper tenuto come alternativa locale |
+| Edge TTS (voce Elsa) | Sintesi vocale delle risposte generali |
+| Piper | Voce locale: nella chat legge le risposte personali |
+| Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
 | NVIDIA Nemotron-3-Ultra | LLM principale, via Extended OpenAI Conversation |
 | Ollama su portatile | Piano B locale |
 | SearXNG | Ricerca web privata |
@@ -38,9 +41,17 @@ flowchart LR
 ## Flusso di una richiesta
 1. Ingresso da chat, app o satellite.
 2. Corsia veloce: frasi note (meteo, stampante, luci, radio, cambio, batterie…) in ~20 ms.
-3. Altrimenti l'agente IA con funzioni (4–9 s).
-4. Se l'IA fallisce: riserva su Ollama.
-5. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
+3. Frasi personali (calendario, liste, promemoria, memoria): risponde il server di casa, prima dell'IA.
+4. Altrimenti l'agente IA con 12 funzioni (4–9 s).
+5. Se l'IA fallisce: riserva su Ollama, con un insieme ridotto di funzioni.
+6. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
+
+## Protezioni dell'agente IA
+- **Elenco dei permessi**: l'IA comanda solo i dispositivi in un elenco fisso. Anche i servizi e i parametri sono controllati; ciò che non è previsto viene rifiutato e l'assistente lo dice.
+- **Web e comandi separati**: dopo aver letto un testo dal web, nella stessa richiesta l'agente non esegue comandi e non legge altri dati. Così una pagina con istruzioni nascoste non può comandare la casa.
+- **Ricerca controllata**: si aprono solo pagine comparse nei risultati di una ricerca recente.
+- **Azioni delicate con controlli propri**: per esempio la presa della stampante 3D non si spegne se la stampante lavora o è calda.
+- **Servizi in rete**: chiavi di accesso, porte aperte solo a chi ne ha bisogno, container con versioni fissate.
 
 ## Schermo
 ESP32-S3 480×480 con firmware ESPHome + LVGL: Home, Pulizia (info e mappa live con comandi per stanza), Luci, Meteo, 3D (stampante), Musica; standby con foto a rotazione, impostazioni modificabili da Home Assistant.

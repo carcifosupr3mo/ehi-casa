@@ -476,7 +476,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
   - platform: homeassistant
     id: s_bat
-    entity_id: sensor.xiaomi_robot_vacuum_x20_battery_level
+    entity_id: sensor.robot_battery_level
     on_value:
       - lvgl.label.update:
           id: lbl_r_bat
@@ -491,7 +491,7 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
   - platform: homeassistant
     id: s_area
-    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaned_area
+    entity_id: sensor.robot_cleaned_area
     on_value:
       - lvgl.label.update:
           id: lbl_pu_area
@@ -499,7 +499,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f m2",x); return std::string(b);
   - platform: homeassistant
     id: s_ctime
-    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaning_time
+    entity_id: sensor.robot_cleaning_time
     on_value:
       - lvgl.label.update:
           id: lbl_pu_time
@@ -507,7 +507,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f min",x); return std::string(b);
   - platform: homeassistant
     id: s_ccount
-    entity_id: sensor.xiaomi_robot_vacuum_x20_cleaning_count
+    entity_id: sensor.robot_cleaning_count
     on_value:
       - lvgl.label.update:
           id: lbl_pu_cnt
@@ -515,7 +515,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f pulizie totali",x); return std::string(b);
   - platform: homeassistant
     id: s_mn1
-    entity_id: sensor.xiaomi_robot_vacuum_x20_main_brush_left
+    entity_id: sensor.robot_main_brush_left
     on_value:
       - lvgl.label.update:
           id: lbl_mn_1
@@ -526,7 +526,7 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
   - platform: homeassistant
     id: s_mn2
-    entity_id: sensor.xiaomi_robot_vacuum_x20_side_brush_left
+    entity_id: sensor.robot_side_brush_left
     on_value:
       - lvgl.label.update:
           id: lbl_mn_2
@@ -537,7 +537,7 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
   - platform: homeassistant
     id: s_mn3
-    entity_id: sensor.xiaomi_robot_vacuum_x20_filter_left
+    entity_id: sensor.robot_filter_left
     on_value:
       - lvgl.label.update:
           id: lbl_mn_3
@@ -548,7 +548,7 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
   - platform: homeassistant
     id: s_mn4
-    entity_id: sensor.xiaomi_robot_vacuum_x20_mop_pad_left
+    entity_id: sensor.robot_mop_pad_left
     on_value:
       - lvgl.label.update:
           id: lbl_mn_4
@@ -650,7 +650,7 @@ sensor:
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
   - platform: homeassistant
     id: s_vol
-    entity_id: media_player.denon_avr_x2600h
+    entity_id: media_player.amplificatore
     attribute: volume_level
     on_value:
       - lvgl.label.update:
@@ -770,7 +770,7 @@ text_sensor:
       - script.execute: aggiorna_evento
   - platform: homeassistant
     id: ts_vac
-    entity_id: vacuum.xiaomi_robot_vacuum_x20
+    entity_id: vacuum.robot
     on_value:
       - lvgl.label.update:
           id: lbl_r_stato
@@ -794,7 +794,7 @@ text_sensor:
             return x;
   - platform: homeassistant
     id: ts_room
-    entity_id: sensor.xiaomi_robot_vacuum_x20_current_room
+    entity_id: sensor.robot_current_room
     on_value:
       - lvgl.label.update:
           id: lbl_pu_room
@@ -949,7 +949,7 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_albero
-    entity_id: light.twinkly_f72325_albero_black
+    entity_id: light.luci_natale_albero_black
     on_state:
       - lvgl.widget.update:
           id: l_albero
@@ -963,7 +963,7 @@ binary_sensor:
           text_color: !lambda 'return x ? lv_color_hex(0xD19A00) : lv_color_hex(0x8793A8);'
   - platform: homeassistant
     id: b_l_entrata
-    entity_id: light.twinkly_58cc89_entrata
+    entity_id: light.luci_natale_entrata
     on_state:
       - lvgl.widget.update:
           id: l_entrata
@@ -2198,7 +2198,7 @@ lvgl:
                     - homeassistant.action:
                         action: vacuum.pause
                         data:
-                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                          entity_id: vacuum.robot
                   widgets:
                     - label:
                         text: "\U000F03E4"
@@ -2224,7 +2224,7 @@ lvgl:
                     - homeassistant.action:
                         action: vacuum.return_to_base
                         data:
-                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                          entity_id: vacuum.robot
                   widgets:
                     - label:
                         text: "\U000F0F9C"
@@ -2250,7 +2250,7 @@ lvgl:
                     - homeassistant.action:
                         action: vacuum.start
                         data:
-                          entity_id: vacuum.xiaomi_robot_vacuum_x20
+                          entity_id: vacuum.robot
                   widgets:
                     - label:
                         text: "\U000F040A"
@@ -2317,13 +2317,13 @@ lvgl:
                           - homeassistant.action:
                               action: select.select_option
                               data:
-                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                entity_id: select.robot_cleaning_mode
                                 option: sweeping
                           - delay: 700ms
                           - homeassistant.action:
                               action: dreame_vacuum.vacuum_clean_segment
                               data:
-                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                                entity_id: vacuum.robot
                               data_template:
                                 segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
                           - lvgl.widget.hide: popup
@@ -2357,13 +2357,13 @@ lvgl:
                           - homeassistant.action:
                               action: select.select_option
                               data:
-                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                entity_id: select.robot_cleaning_mode
                                 option: mopping
                           - delay: 700ms
                           - homeassistant.action:
                               action: dreame_vacuum.vacuum_clean_segment
                               data:
-                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                                entity_id: vacuum.robot
                               data_template:
                                 segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
                           - lvgl.widget.hide: popup
@@ -2397,13 +2397,13 @@ lvgl:
                           - homeassistant.action:
                               action: select.select_option
                               data:
-                                entity_id: select.xiaomi_robot_vacuum_x20_cleaning_mode
+                                entity_id: select.robot_cleaning_mode
                                 option: sweeping_and_mopping
                           - delay: 700ms
                           - homeassistant.action:
                               action: dreame_vacuum.vacuum_clean_segment
                               data:
-                                entity_id: vacuum.xiaomi_robot_vacuum_x20
+                                entity_id: vacuum.robot
                               data_template:
                                 segments: !lambda 'return std::string("{{ ")+to_string(id(g_room))+" }}";'
                           - lvgl.widget.hide: popup
@@ -2502,7 +2502,7 @@ lvgl:
               - homeassistant.action:
                   action: light.turn_off
                   data:
-                    entity_id: light.rgbw2_lampada,light.rgbw2_tv,light.caverna_led_libreria,light.luca_led_letto,light.luca_led_scrivania,light.twinkly_f72325_albero_black,light.twinkly_58cc89_entrata,light.natale
+                    entity_id: light.rgbw2_lampada,light.rgbw2_tv,light.caverna_led_libreria,light.luca_led_letto,light.luca_led_scrivania,light.luci_natale_albero_black,light.luci_natale_entrata,light.natale
             widgets:
               - label:
                   text: "Spegni tutte"
@@ -2763,7 +2763,7 @@ lvgl:
               - homeassistant.action:
                   action: light.toggle
                   data:
-                    entity_id: light.twinkly_f72325_albero_black
+                    entity_id: light.luci_natale_albero_black
             widgets:
               - label:
                   id: ic_l_albero
@@ -2809,7 +2809,7 @@ lvgl:
               - homeassistant.action:
                   action: light.toggle
                   data:
-                    entity_id: light.twinkly_58cc89_entrata
+                    entity_id: light.luci_natale_entrata
             widgets:
               - label:
                   id: ic_l_entrata
@@ -3576,7 +3576,7 @@ lvgl:
                     - homeassistant.action:
                         action: media_player.volume_set
                         data:
-                          entity_id: media_player.denon_avr_x2600h
+                          entity_id: media_player.amplificatore
                           volume_level: !lambda 'return str_sprintf("%.2f", lv_slider_get_value(id(sl_vol))/100.0f);'
               - label:
                   id: lbl_med_vol

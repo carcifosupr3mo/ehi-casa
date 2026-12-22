@@ -1,0 +1,43 @@
+alias: "Dati personali in casa (senza IA)"
+description: "calendario, liste, promemoria e memoria a voce rispondono dal server di casa, mai dall'IA esterna."
+mode: parallel
+max: 5
+triggers:
+  - trigger: conversation
+    command:
+      - "(buongiorno|buon giorno) [casa]"
+      - "[{a}] (calendario|agenda) [{b}]"
+      - "[{a}] (impegno|impegni|appuntamento|appuntamenti) [{b}]"
+      - "[che] cosa (ho|abbiamo) in programma [{b}]"
+      - "[che] cosa (devo|dobbiamo) fare [(oggi|domani|dopodomani|stasera|questa settimana|nel weekend)]"
+      - "[che] cosa (devo|dobbiamo) (comprare|stampare)"
+      - "[{a}] (lista|elenco) della spesa [{b}]"
+      - "{a} (cose da fare|cose da stampare) [{b}]"
+      - "{a} (alla|nella|dalla) spesa"
+      - "(aggiungi|metti|scrivi|segna|inserisci|togli|rimuovi|cancella|elimina) {a} (alla|nella|dalla|in) [mia] lista"
+      - "(leggi|leggimi|svuota|ripulisci) la [mia] (lista|spesa)"
+      - "[che] cosa c'è (nella|sulla) [mia] lista"
+      - "[{a}] briefing [{b}]"
+      - "(mi ricordi|mi ricorderesti|mi puoi ricordare|puoi ricordarmi|potresti ricordarmi|devi ricordarmi) {a}"
+      - "(compra|aggiungi) {a}"
+      - "(devo|dobbiamo|bisogna) comprare {a}"
+      - "(a che ora|quando) (ho|abbiamo) {a}"
+      - "(a che ora|quando) (è|c'è) (il|la|l'|il mio|la mia) (dentista|medico|dottore|visita|riunione|parrucchiere|esame|verifica|appuntamento) [{b}]"
+      - "[che] cosa (ho|abbiamo) (oggi|domani|dopodomani|stasera|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|questa settimana|la settimana prossima|la prossima settimana|nel weekend|questo weekend|questo mese)"
+      - "(che|quali) eventi (ci sono|ho|abbiamo) (oggi|domani|dopodomani|stasera|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|questa settimana|la settimana prossima|la prossima settimana|nel weekend|questo weekend|questo mese)"
+      - "segna {a} come (fatto|fatta|completato|completata)"
+      - "[{a}] promemoria [{b}]"
+      - "(ricordami|ricordati|ricorda|avvisami|segnati|memorizza|tieni a mente|dimentica|cancella dalla memoria|elimina dalla memoria) {a}"
+      - "dove (ho|abbiamo|l'ho) (messo|messa|lasciato|lasciata|riposto|riposta) [{a}]"
+      - "[che] cosa ti avevo detto [{a}]"
+      - "ricordi (dove|che|cosa) {a}"
+actions:
+  - action: rest_command.assistente_info
+    continue_on_error: true
+    response_variable: risposta
+    data:
+      argomento: privato
+      testo: "{{ trigger.sentence }}"
+      importo: ""
+      da: ""
+  - set_conversation_response: "{{ risposta.content.text if risposta is defined and risposta.status | default(0) == 200 else 'Non riesco a rispondere in questo momento.' }}"

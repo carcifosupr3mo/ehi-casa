@@ -1,0 +1,215 @@
+- spec:
+    name: execute_services
+    description: "Esegue servizi di Home Assistant su luci, prese, TV, scene, automazioni e timer. Solo entity_id dell'elenco dispositivi. Non per aspirapolvere, script né per la presa della stampante 3D."
+    parameters:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            type: object
+            properties:
+              domain:
+                type: string
+                enum:
+                - light
+                - switch
+                - automation
+                - media_player
+                - scene
+                - timer
+                description: Dominio del servizio.
+              service:
+                type: string
+                description: 'Servizio: turn_on, turn_off, toggle, volume_set, volume_mute, volume_up, volume_down, media_play, media_pause, media_stop, media_next_track, media_previous_track, select_source; per i timer start e cancel.'
+              service_data:
+                type: object
+                properties:
+                  entity_id:
+                    type: string
+                    description: "Uno o più entity_id separati da virgola. Solo entità dell'elenco dei dispositivi."
+                  brightness_pct:
+                    type: integer
+                    description: Luminosità da 0 a 100 (light.turn_on).
+                  color_temp_kelvin:
+                    type: integer
+                    description: 'Temperatura colore in Kelvin: 2700 calda, 4000 neutra, 6500 fredda (light.turn_on).'
+                  color_name:
+                    type: string
+                    description: Nome colore in inglese, per esempio red, blue, green, white (light.turn_on).
+                  rgb_color:
+                    type: array
+                    items:
+                      type: integer
+                    description: Tre numeri 0-255 per rosso, verde, blu (light.turn_on).
+                  transition:
+                    type: number
+                    description: Secondi di transizione per le luci.
+                  volume_level:
+                    type: number
+                    description: Volume da 0.0 a 1.0 (media_player.volume_set).
+                  is_volume_muted:
+                    type: boolean
+                    description: Muto sì o no (media_player.volume_mute).
+                  source:
+                    type: string
+                    description: Nome della sorgente (media_player.select_source).
+                  duration:
+                    type: string
+                    description: Durata del timer in ore:minuti:secondi, per esempio 00:10:00 (timer.start).
+                required:
+                - entity_id
+            required:
+            - domain
+            - service
+            - service_data
+      required:
+      - list
+  function:
+    type: script
+    sequence:
+    - variables:
+        _function_result: "Rifiutato: in questa richiesta è già stato letto un testo dal web, quindi non eseguo comandi e non leggo dati privati. Dì all'utente di chiederlo di nuovo in una frase a parte."
+        letto_web: "{{ states('script.ia_lettura_web') != '' and states.script.ia_lettura_web is defined and states.script.ia_lettura_web.context.id == context.id }}"
+    - if: '{{ letto_web }}'
+      then:
+      - stop: lettura web
+    - variables:
+        ammessi:  # ESEMPIO: metti qui solo i dispositivi che l'IA può comandare
+        - light.cucina
+        - light.salotto
+        - light.camera
+        - switch.presa_esempio
+        - media_player.tv
+        - media_player.amplificatore
+        - media_player.spotify_utente
+        - timer.timer_voce_1
+        - timer.timer_voce_2
+        - timer.timer_voce_3
+        comandi: '{{ list | default([]) }}'
+    - variables:
+        piano: "{% set servizi = {'light':['turn_on','turn_off','toggle'],'switch':['turn_on','turn_off','toggle'],'automation':['turn_on','turn_off','toggle'],'scene':['turn_on'],'media_player':['turn_on','turn_off','toggle','volume_set','volume_mute','volume_up','volume_down','media_play','media_pause','media_play_pause','media_stop','media_next_track','media_previous_track','select_source'],'timer':['start','cancel']} %}{% set campi = {'light':{'turn_on':['brightness_pct','color_temp_kelvin','color_name','rgb_color','transition'],'turn_off':['transition']},'media_player':{'volume_set':['volume_level'],'volume_mute':['is_volume_muted'],'select_source':['source']},'timer':{'start':['duration']}} %}{% set ns = namespace(ok=[], no=[]) %}{% for c in (comandi if comandi is list else [comandi]) %}{% if c is mapping %}{% set d = c.get('domain','') | string | lower %}{% set s = (c.get('service','') | string | lower).split('.') | last %}{% set sd = c.get('service_data') or c.get('data') or {} %}{% set sd = sd if sd is mapping else {} %}{% set e = sd.get('entity_id') or c.get('entity_id') or [] %}{% set e = e.split(',') if e is string else e %}{% set e = e | map('string') | map('trim') | select | list if e is list else [] %}{% set male = e | reject('in', ammessi) | list + e | reject('match', d ~ '[.]') | list %}{% if s not in servizi.get(d, []) %}{% set ns.no = ns.no + ['servizio ' ~ d ~ '.' ~ s ~ ' non permesso'] %}{% elif not e %}{% set ns.no = ns.no + ['manca entity_id'] %}{% elif male %}{% set ns.no = ns.no + ['dispositivo non permesso: ' ~ (male | unique | join(', '))] %}{% else %}{% set dati = dict(sd.items() | selectattr(0, 'in', campi.get(d, {}).get(s, [])) | list) %}{% set ns.ok = ns.ok + [{'a': d ~ '.' ~ s, 'e': e, 'd': dati}] %}{% endif %}{% endif %}{% endfor %}{{ {'ok': ns.ok, 'no': ns.no} }}"
+    - variables:
+        _function_result: "{% set ns = namespace(giu=[]) %}{% for c in piano.ok %}{% for e in c.e %}{% if states(e) in ['unavailable','unknown'] and c.a.split('.')[0] != 'scene' %}{% set ns.giu = ns.giu + [e] %}{% endif %}{% endfor %}{% endfor %}{% if piano.ok %}Comandi inviati: {{ piano.ok | length }}. {% endif %}{% if ns.giu %}Non raggiungibili: {{ ns.giu | join(', ') }}. {% endif %}{% if piano.no %}Rifiutati: {{ piano.no | join('; ') }}. Non dire di averli eseguiti.{% endif %}{% if not piano.ok and not piano.no %}Nessun comando ricevuto.{% endif %}"
+    - repeat:
+        for_each: '{{ piano.ok }}'
+        sequence:
+        - action: '{{ repeat.item.a }}'
+          target:
+            entity_id: '{{ repeat.item.e }}'
+          data: '{{ repeat.item.d }}'
+          continue_on_error: true
+- spec:
+    name: get_state
+    description: "Legge lo stato di un sensore o dispositivo noto anche se non è nell'elenco dispositivi. Non per persone, posizioni, calendari o liste."
+    parameters:
+      type: object
+      properties:
+        entity_id:
+          type: string
+          description: Entity_id da leggere, per esempio sensor.pioggia_giornaliera.
+      required:
+      - entity_id
+  function:
+    type: script
+    sequence:
+    - variables:
+        _function_result: "Rifiutato: in questa richiesta è già stato letto un testo dal web, quindi non eseguo comandi e non leggo dati privati. Dì all'utente di chiederlo di nuovo in una frase a parte."
+        letto_web: "{{ states('script.ia_lettura_web') != '' and states.script.ia_lettura_web is defined and states.script.ia_lettura_web.context.id == context.id }}"
+    - if: '{{ letto_web }}'
+      then:
+      - stop: lettura web
+    - variables:
+        _function_result: "{% set e = entity_id | string | trim | lower %}{% if e.split('.')[0] not in ['sensor','binary_sensor','light','switch','media_player','weather','sun','timer','vacuum','climate'] or e is search('geocod|location|posizione|phone|ssid|bssid|token') %}Rifiutato: questo dato non è leggibile da qui.{% else %}{{ state_attr(e,'friendly_name') }}: {{ states(e) }} {{ state_attr(e,'unit_of_measurement') or '' }}{% endif %}"
+- spec:
+    name: meteo
+    description: "Meteo: tipo adesso (stazione di casa), previsioni (prossimi giorni) oppure sole (alba e tramonto)."
+    parameters:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum: [adesso, previsioni, sole]
+          description: "adesso, previsioni oppure sole."
+      required:
+        - tipo
+  function:
+    type: script
+    sequence:
+      - variables:
+          wx: "{{ states.weather | rejectattr('state','in',['unavailable','unknown']) | map(attribute='entity_id') | list | first | default('') }}"
+      - if: "{{ tipo == 'previsioni' and wx != '' }}"
+        then:
+          - service: weather.get_forecasts
+            target:
+              entity_id: "{{ wx }}"
+            data:
+              type: daily
+            response_variable: fc
+            continue_on_error: true
+      - variables:
+          _function_result: >-
+            {% if tipo == 'previsioni' %}{% if fc is defined and wx != '' %}{% for d in fc[wx].forecast[:5] %}{{ d.datetime[:10] }}: {{ d.condition }}, massima {{ d.temperature }}, minima {{ d.get('templow','sconosciuta') }}, pioggia {{ d.get('precipitation','0') }} millimetri. {% endfor %}{% else %}Nessuna previsione disponibile, manca un'integrazione meteo funzionante.{% endif %}
+            {% elif tipo == 'sole' %}Il sole è {{ 'sopra' if is_state('sun.sun','above_horizon') else 'sotto' }} l'orizzonte. Prossima alba {{ as_timestamp(state_attr('sun.sun','next_rising')) | timestamp_custom('%H:%M', true) }}, prossimo tramonto {{ as_timestamp(state_attr('sun.sun','next_setting')) | timestamp_custom('%H:%M', true) }}.
+            {% else %}Vento {{ states('sensor.stazione_meteo_velocita') }} metri al secondo da {{ states('sensor.direzione_vento_cardinale') }}, pressione {{ states('sensor.stazione_meteo_pressione') }} millibar, pioggia di oggi {{ states('sensor.pioggia_giornaliera') }} millimetri, dell'ultima ora {{ states('sensor.pioggia_oraria') }} millimetri, indice UV {{ states('sensor.stazione_meteo_indice_uv') }}. In salotto {{ states('sensor.sensore_temperatura_esempio_temperature_p_2_1') }} gradi e umidità {{ states('sensor.sensore_temperatura_esempio_relative_humidity_p_2_2') }} per cento.{% endif %}
+
+- spec:
+    name: gestionale_3d
+    description: "Stampa 3D e filamenti, solo lettura e immediata: riassunto, stampante (dettaglio), storico (ultime stampe e mese), bobine (con filtri materiale, colore, max_grammi)."
+    parameters:
+      type: object
+      properties:
+        argomento:
+          type: string
+          enum: [riassunto, stampante, storico, bobine]
+          description: "Cosa leggere."
+        materiale:
+          type: string
+          description: "Solo con bobine: materiale, per esempio PLA."
+        colore:
+          type: string
+          description: "Solo con bobine: colore in italiano, per esempio nero."
+        max_grammi:
+          type: integer
+          description: "Solo con bobine: al massimo questi grammi rimasti, per esempio 200."
+        quante:
+          type: integer
+          description: "Solo con storico: quante stampe, da 1 a 10. Predefinito 3."
+      required:
+        - argomento
+  function:
+    type: script
+    sequence:
+      - service: rest_command.assistente_gestionale
+        data:
+          argomento: "{{ argomento }}"
+          materiale: "{{ materiale | default('') }}"
+          colore: "{{ colore | default('') }}"
+          max_g: "{{ max_grammi | default(0) }}"
+          n: "{{ quante | default(3) }}"
+        response_variable: resp
+      - variables:
+          _function_result: "{{ resp.content.text }}"
+
+- spec:
+    name: stato_casa
+    description: "Stato dai sensori: batterie (sotto il 20 per cento), temperature (ambiente opzionale), energia (consumo e fotovoltaico), nas."
+    parameters:
+      type: object
+      properties:
+        argomento:
+          type: string
+          enum: [batterie, temperature, energia, nas]
+          description: "Cosa leggere."
+        ambiente:
+          type: string
+          enum: [salotto, camera_ms, camera_anna, camera_luca, caverna, camper, fuori]
+          description: "Solo con temperature: una stanza sola. Se manca, legge tutte."
+      required:
+        - argomento
+  function:
+    type: template
+    value_template: >-
+      {% set m = {'batterie': 'sensor.locale_batterie', 'temperature': 'sensor.locale_temperature', 'energia': 'sensor.locale_energia', 'nas': 'sensor.locale_nas'} %}
+      {% set s = m.get(argomento, 'sensor.locale_batterie') %}
+      {% if argomento == 'temperature' and ambiente is defined and ambiente | string | length > 0 %}{{ state_attr(s, ambiente) or 'Dato non disponibile in questo momento.' }}{% else %}{{ state_attr(s, 'testo') or 'Dato non disponibile in questo momento.' }}{% endif %}
