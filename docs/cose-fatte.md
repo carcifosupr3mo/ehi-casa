@@ -78,6 +78,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 22 dic · Controllo completo del sistema
 - Nessun difetto bloccante. Tutte le frasi di prova passano (30 su 30).
 - L'assistente risponde giusto a 16 domande vere in pochi secondi, e i dati personali restano in casa.
-- Trovati tre difetti minori, in correzione.
+- Difetti minori trovati, corretti e ricontrollati: avviso del calendario, temperatura esterna letta da una sola fonte, conteggio delle bobine, e la domanda "cosa ti ricordi di me" che ora risponde in casa.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
