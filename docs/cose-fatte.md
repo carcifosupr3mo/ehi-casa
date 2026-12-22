@@ -75,4 +75,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 22 dic · Avvisi del server sul telefono
 - Home Assistant può ricevere gli avvisi del server di casa e mandarli sul telefono, con priorità alta per gli errori. Provato dal lato di Home Assistant, **manca la configurazione sul server**.
 
+## 22 dic · Controllo completo del sistema
+- Nessun difetto bloccante. Tutte le frasi di prova passano (30 su 30).
+- L'assistente risponde giusto a 16 domande vere in pochi secondi, e i dati personali restano in casa.
+- Trovati tre difetti minori, in correzione.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
