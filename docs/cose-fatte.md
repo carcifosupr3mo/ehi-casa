@@ -80,4 +80,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - L'assistente risponde giusto a 16 domande vere in pochi secondi, e i dati personali restano in casa.
 - Difetti minori trovati, corretti e ricontrollati: avviso del calendario, temperatura esterna letta da una sola fonte, conteggio delle bobine, e la domanda "cosa ti ricordi di me" che ora risponde in casa.
 
+## 22 dic · Una sola voce, in casa
+- L'assistente ha ora una sola voce per tutte le risposte, generata in casa (Piper), sia nella chat sia a voce. Prima le voci erano due, una delle quali nel cloud.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*

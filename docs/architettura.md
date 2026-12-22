@@ -9,7 +9,7 @@ flowchart LR
   HA -->|richieste complesse| LLM[NVIDIA Nemotron + 12 funzioni]
   HA -->|calendario, liste, memoria| PRIV[Risposte personali in casa]
   LLM -. riserva .-> OLL[Ollama locale]
-  HA --> TTS[Edge TTS italiano]
+  HA --> TTS[Piper, voce italiana in casa]
   subgraph PVE[Proxmox · container HOME]
     W[Whisper STT]
     S[SearXNG]
@@ -29,8 +29,7 @@ flowchart LR
 | Home Assistant OS | Cuore: entità, automazioni, agente di conversazione |
 | Proxmox (container "HOME", Debian + Docker) | Servizi di supporto, 4 GB di RAM |
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
-| Edge TTS (voce Elsa) | Sintesi vocale delle risposte generali |
-| Piper | Voce locale: nella chat legge le risposte personali |
+| Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
 | NVIDIA Nemotron-3-Ultra | LLM principale, via Extended OpenAI Conversation |
 | Ollama su portatile | Piano B locale |
