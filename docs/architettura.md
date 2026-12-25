@@ -31,7 +31,7 @@ flowchart LR
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
 | Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
-| NVIDIA Nemotron-3-Ultra | LLM principale, via Extended OpenAI Conversation |
+| NVIDIA Nemotron 3.5 Super | LLM principale, via Extended OpenAI Conversation |
 | Ollama su portatile | Piano B locale |
 | SearXNG | Ricerca web privata |
 | ESPHome + LVGL | Firmware dello schermo e del satellite, compilati sul container |

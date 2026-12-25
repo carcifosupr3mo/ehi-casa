@@ -1,5 +1,5 @@
 import os,io,json,time,urllib.request
-from http.server import BaseHTTPRequestHandler,HTTPServer
+from http.server import BaseHTTPRequestHandler,HTTPServer,ThreadingHTTPServer
 from PIL import Image,ImageFilter
 H=os.environ['HA_URL'].rstrip('/');T=(open(os.environ['HA_TOKEN_FILE']).read().strip() if os.environ.get('HA_TOKEN_FILE') else os.environ['HA_TOKEN']);CAM='camera.robot_map'
 OW,OH=262,290
@@ -121,4 +121,6 @@ class Hd(BaseHTTPRequestHandler):
             s.send_response(200);s.send_header('Content-Type',t);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
         except Exception as e:
             m=repr(e).encode();s.send_response(500);s.send_header('Content-Length',str(len(m)));s.end_headers();s.wfile.write(m)
-HTTPServer(('0.0.0.0',8097),Hd).serve_forever()
+Hd.timeout=15
+ThreadingHTTPServer.daemon_threads=True
+ThreadingHTTPServer(('0.0.0.0',8097),Hd).serve_forever()

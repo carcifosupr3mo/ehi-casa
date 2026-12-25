@@ -20,7 +20,7 @@ Gli assistenti commerciali sono comodi, ma mandano tutto nel cloud e capiscono l
 
 1. **Ingresso**: la voce arriva da un satellite con microfono, oppure da una pagina chat o dall'app di Home Assistant. Il riconoscimento vocale (Whisper) gira in casa.
 2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA. Anche **calendario, liste, promemoria e memoria** rispondono così, sul server di casa: il modello linguistico esterno non li riceve più.
-3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Se non risponde, c'è una riserva su un modello locale (Ollama).
+3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron 3.5 Super) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Se non risponde, c'è una riserva su un modello locale (Ollama).
 4. **Risposta**: testo e voce in italiano. La voce è una sola per tutte le risposte ed è generata in casa (Piper), sia nella chat sia a voce. Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
 
 Approfondimento: [docs/architettura.md](docs/architettura.md).
@@ -69,6 +69,6 @@ LICENSE       MIT
 ## Sola lettura
 Questo repository è **una vetrina: si legge, non si modifica**. Non accetto contributi, pull request o modifiche. Se il progetto ti ispira, usalo come riferimento per costruire il tuo.
 
-Per sicurezza, indirizzi, nomi, entità e chiavi del progetto reale sono stati sostituiti con segnaposto. Il codice in `server/` è una copia del 22 dicembre e non contiene le modifiche successive.
+Per sicurezza, indirizzi, nomi, entità e chiavi del progetto reale sono stati sostituiti con segnaposto.
 
 *Progetto personale, rilasciato con licenza MIT.*

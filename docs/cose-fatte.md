@@ -91,6 +91,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 25 dic · Controllo completo e pulizia
 - Nuovo controllo completo di sicurezza, rete, copie e documenti. Le correzioni che si potevano fare subito sono state applicate: accessi ai servizi più stretti, monitoraggio in sola lettura, testi presi dal web isolati meglio.
 - Tolto dal server di casa un componente non più usato, con le sue vecchie credenziali.
+- Modello linguistico principale aggiornato a NVIDIA Nemotron 3.5 Super. L'IA ora può anche leggere solo un elenco fisso di sensori e dispositivi.
+- Chat più robusta: le azioni che cambiano dati non partono da un semplice link, la modalità di prova non scrive nulla, la lettura di pagine web è limitata ai risultati dell'ultima ricerca. Il servizio foto salva le sue scelte in modo sicuro.
+- Pubblicato il codice aggiornato di chat, foto e mappa e la configurazione attuale dell'agente.
 - Questa vetrina è stata ripulita: via gli ultimi nomi veri di dispositivi, sensori e luoghi rimasti nei file, e corrette alcune frasi che non corrispondevano più allo stato reale.
 
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*

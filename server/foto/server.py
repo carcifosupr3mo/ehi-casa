@@ -22,9 +22,27 @@ def parse(raw):
     if not dentro(t): return None
     return (SHARE,t)
 def key(sh,p): return p if sh==SHARE else '//'+sh+p
+ROTTO={'v':False}
+def _leggi(f):
+    with open(f) as h: d=json.load(h)
+    if not isinstance(d,list): raise ValueError('formato')
+    return [x for x in d if isinstance(x,str) and parse(x)][:20]
 def getsel():
-    try: return [x for x in json.load(open(SEL)) if parse(x)][:20]
-    except Exception: return []
+    # B9: file mancante = nessuna scelta (come prima). File presente ma rotto = si usa
+    # l'ultima copia buona; se manca anche quella non si mostra niente, mai tutto l'archivio.
+    ROTTO['v']=False
+    if not os.path.exists(SEL) and not os.path.exists(SEL+'.ok'): return []
+    for f in (SEL,SEL+'.ok'):
+        try: return _leggi(f)
+        except Exception: pass
+    ROTTO['v']=True
+    return []
+def scrivi_sel(l):
+    os.makedirs('/data',exist_ok=True)
+    for f in (SEL,SEL+'.ok'):
+        with open(f+'.tmp','w') as h:
+            json.dump(l,h); h.flush(); os.fsync(h.fileno())
+        os.replace(f+'.tmp',f)
 def dirs():
     with lock:
         if time.time()-DIRS['t']>600 or not DIRS['l']:
@@ -62,7 +80,10 @@ def bases(raw):
     for b in raw.split(';'):
         x=parse(b)
         if x: r.append(key(*x))
-    amm=getsel() or [BASE]  # solo cartelle scelte
+    amm=getsel()  # solo cartelle scelte
+    if not amm:
+        if ROTTO['v']: raise RuntimeError('elenco delle cartelle illeggibile')
+        amm=[BASE]
     return [b for b in r if b in amm][:8] or amm[:8]
 def lista(bs):
     out=[]
@@ -134,7 +155,7 @@ class H(BaseHTTPRequestHandler):
                             c.listPath(x[0],x[1]); ok.append(key(*x))
                         except Exception: bad+=1
                 finally: c.close()
-                os.makedirs('/data',exist_ok=True); json.dump(ok,open(SEL,'w'))
+                scrivi_sel(ok)
                 d=json.dumps({'sel':ok or [BASE],'ok':bad==0,'msg':('Percorso non valido' if bad else 'Salvato')}).encode(); s.send_response(200); s.send_header('Content-Type','application/json'); s.end_headers(); s.wfile.write(d)
             elif u.path=='/stato':
                 d=('foto: %d\n'%len(lista(bs))).encode(); s.send_response(200); s.send_header('Content-Type','text/plain'); s.end_headers(); s.wfile.write(d)
