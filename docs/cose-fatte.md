@@ -83,4 +83,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 22 dic · Una sola voce, in casa
 - L'assistente ha ora una sola voce per tutte le risposte, generata in casa (Piper), sia nella chat sia a voce. Prima le voci erano due, una delle quali nel cloud.
 
+## 25 dic · Monitoraggio e termometri
+- La pagina di monitoraggio dei servizi è di nuovo visibile dentro la plancia di Home Assistant, anche da fuori casa.
+- Aggiunti alla vista delle temperature tre termometri Matter con temperatura e umidità, e tolte le righe vecchie senza dati.
+
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
