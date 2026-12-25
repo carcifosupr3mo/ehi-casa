@@ -76,20 +76,20 @@ def clean(t):
             if d in OK: o+=d
     return o[:95]
 def feed(n):
-    x=urllib.request.urlopen(urllib.request.Request('https://media.tio.ch/files/domains/tio.ch/rss/rss_%s.xml'%n,headers={'User-Agent':'Mozilla/5.0'}),timeout=10).read().decode('utf-8','ignore')
+    x=urllib.request.urlopen(urllib.request.Request('https://example.org/rss/rss_%s.xml'%n,headers={'User-Agent':'Mozilla/5.0'}),timeout=10).read().decode('utf-8','ignore')
     return [clean(m) for m in re.findall(r'<item>\s*<title>(.*?)</title>',x,re.S)[:5]]
 def news():
     if time.time()-NEWS['t']<600: return NEWS['b']
     try:
-        n=feed('ticino');sp=feed('sport')
-        NEWS['b']=json.dumps({'t':n[0] if n else '--','s':'Ticinonline','n':n,'sp':sp}).encode();NEWS['t']=time.time()
+        n=feed('regione');sp=feed('sport')
+        NEWS['b']=json.dumps({'t':n[0] if n else '--','s':'Notizie locali','n':n,'sp':sp}).encode();NEWS['t']=time.time()
     except Exception: pass
     return NEWS['b']
     try:
-        x=urllib.request.urlopen(urllib.request.Request('https://media.tio.ch/files/domains/tio.ch/rss/rss_sport.xml',headers={'User-Agent':'Mozilla/5.0'}),timeout=10).read().decode('utf-8','ignore')
+        x=urllib.request.urlopen(urllib.request.Request('https://example.org/rss/rss_sport.xml',headers={'User-Agent':'Mozilla/5.0'}),timeout=10).read().decode('utf-8','ignore')
         m=re.search(r'<item>.*?<title>(.*?)</title>',x,re.S)
         t=html.unescape(re.sub(r'<!\[CDATA\[|\]\]>','',m.group(1))).strip()
-        NEWS['b']=json.dumps({'t':t,'s':'Sport - Ticinonline'}).encode();NEWS['t']=time.time()
+        NEWS['b']=json.dumps({'t':t,'s':'Sport - Notizie locali'}).encode();NEWS['t']=time.time()
     except Exception: pass
     return NEWS['b']
 VISTA='<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0;background:#eef2f9;font-family:sans-serif"><div id=w style="position:relative;width:100vw;max-width:520px;margin:0 auto"><img id=m src=/mappa.jpg style="width:100%;display:block"></div><script>function u(){fetch("/mappa.json").then(r=>r.json()).then(j=>{var w=document.getElementById("w");w.querySelectorAll(".c").forEach(e=>e.remove());j.rooms.forEach(r=>{var d=document.createElement("div");d.className="c";d.textContent=r.name;d.style.cssText="position:absolute;transform:translate(-50%,-50%);background:#fffd;border-radius:11px;padding:3px 9px;font-size:3vw;box-shadow:0 1px 4px #0004;left:"+r.x/j.w*100+"%;top:"+r.y/j.h*100+"%";w.appendChild(d)});var b=document.createElement("div");b.className="c";b.style.cssText="position:absolute;width:3%;height:3%;background:#22c55e;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);left:"+j.robot.x/j.w*100+"%;top:"+j.robot.y/j.h*100+"%";w.appendChild(b);document.getElementById("m").src="/mappa.jpg?"+Date.now()})}u();setInterval(u,6000)</script>'

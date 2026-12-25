@@ -3,7 +3,7 @@ import textwrap
 APIKEY="!secret api_key"
 P="p1s_SERIALE"
 VAC="vacuum.robot"
-V="xiaomi_robot_vacuum_x20"
+V="robot_aspirapolvere"
 class L:
     def __init__(s,c): s.c=c
 class R:
@@ -71,7 +71,7 @@ for sz in (22,24,26,32,40,56,96):
 def mdi(n): return "\\U000"+CP[n]
 def icon_text(n): return mdi(n)
 # ---- dati
-lights=[("l_lampada","Lampada","light.rgbw2_lampada","bulb"),("l_tv","TV","light.rgbw2_tv","tv"),("l_libreria","Libreria","light.caverna_led_libreria","strip"),("l_letto","Letto Luca","light.luca_led_letto","bed"),("l_scriv","Scrivania Luca","light.luca_led_scrivania","lamp"),("l_albero","Albero","light.luci_natale_albero_black","tree"),("l_entrata","Entrata","light.luci_natale_entrata","group"),("l_natale","Natale","light.natale","tree")]
+lights=[("l_lampada","Lampada","light.luce_lampada","bulb"),("l_tv","TV","light.luce_tv","tv"),("l_libreria","Libreria","light.led_libreria","strip"),("l_letto","Letto Luca","light.luca_led_letto","bed"),("l_scriv","Scrivania Luca","light.luca_led_scrivania","lamp"),("l_albero","Albero","light.luci_natale_albero_black","tree"),("l_entrata","Entrata","light.luci_natale_entrata","group"),("l_natale","Natale","light.natale","tree")]
 rooms=[(1,"Cucina",123,65),(2,"WC",235,165),(3,"Scale -1",217,63),(4,"Pranzo",95,163),(5,"Atrio",203,94),(6,"Salotto",188,162)]
 MAPX,MAPY=100,122
 o=[]
@@ -430,14 +430,14 @@ def hs(id,ent,fmt,labels,attr=None,extra=""):
     on_value:
 {ups}{extra}'''
 S=[]
-S.append(hs("s_temp","sensor.meteoswiss_at_0000_otl_temperature_at_0000","%.1f\\u00b0",["lbl_h_temp","lbl_m_temp"]))
-S.append(hs("s_umid","sensor.meteoswiss_at_0000_otl_relative_humidity_at_0000","%.0f%%",["lbl_m_umid"]))
-S.append(hs("s_vento","sensor.meteoswiss_at_0000_otl_wind_speed_at_0000","%.0f km/h",["lbl_m_vento"]))
-S.append(hs("s_press","sensor.meteoswiss_at_0000_otl_air_pressure_at_0000","%.0f",["lbl_m_press"]))
-S.append(hs("s_salotto","sensor.timmerflotte_temp_hmd_sensor_temperatura","%.1f\\u00b0 Salotto",["lbl_t_tit"]))
-S.append(hs("s_caverna","sensor.sensore_temperatura_esempio_temperature_p_2_1","Caverna %.1f\\u00b0",["lbl_t_sub"]))
-S.append(hs("s_salotto2","sensor.timmerflotte_temp_hmd_sensor_temperatura","%.1f\\u00b0",["lbl_t2_sal"]))
-S.append(hs("s_caverna2","sensor.sensore_temperatura_esempio_temperature_p_2_1","%.1f\\u00b0",["lbl_t2_cav"]))
+S.append(hs("s_temp","sensor.meteoswiss_at_0000_xxx_temperature_at_0000","%.1f\\u00b0",["lbl_h_temp","lbl_m_temp"]))
+S.append(hs("s_umid","sensor.meteoswiss_at_0000_xxx_relative_humidity_at_0000","%.0f%%",["lbl_m_umid"]))
+S.append(hs("s_vento","sensor.meteoswiss_at_0000_xxx_wind_speed_at_0000","%.0f km/h",["lbl_m_vento"]))
+S.append(hs("s_press","sensor.meteoswiss_at_0000_xxx_air_pressure_at_0000","%.0f",["lbl_m_press"]))
+S.append(hs("s_salotto","sensor.sensore_salotto_temperatura","%.1f\\u00b0 Salotto",["lbl_t_tit"]))
+S.append(hs("s_studio","sensor.sensore_temperatura_esempio_temperature_p_2_1","Studio %.1f\\u00b0",["lbl_t_sub"]))
+S.append(hs("s_salotto2","sensor.sensore_salotto_temperatura","%.1f\\u00b0",["lbl_t2_sal"]))
+S.append(hs("s_studio2","sensor.sensore_temperatura_esempio_temperature_p_2_1","%.1f\\u00b0",["lbl_t2_cav"]))
 S.append(hs("s_bat",f"sensor.{V}_battery_level","%.0f%%",["lbl_r_bat","lbl_pu_bat"],extra='''      - lvgl.arc.update:
           id: arc_bat
           value: !lambda 'return isnan(x) ? 0 : (int)x;'
@@ -511,7 +511,7 @@ w(f'''text_sensor:
     internal: true
   - platform: homeassistant
     id: ts_meteo
-    entity_id: weather.meteoswiss_at_0000_otl_weather_at_0000
+    entity_id: weather.meteoswiss_at_0000_xxx_weather_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_cond
@@ -531,7 +531,7 @@ w(f'''text_sensor:
             {c2}return std::string("{mdi('partly')}");
   - platform: homeassistant
     id: ts_allerta
-    entity_id: sensor.meteoswiss_at_0000_otl_most_severe_weather_warning_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_most_severe_weather_warning_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_all
@@ -695,7 +695,7 @@ home=[
  tile(248,158,"blue","therm","In casa",[
    lab("--","t22",DARK,x=16,y=56,id="lbl_t_tit"),
    lab("--","t14",GRAY,x=16,y=88,id="lbl_t_sub")],on_click="- lvgl.page.show: page_temp"),
- tile(14,286,"green","news","Notizie Ticino",[
+ tile(14,286,"green","news","Notizie locali",[
    lab("--","t14",DARK,x=16,y=52,id="lbl_n_tit",width=190,height=52,lm="DOT"),
    lab("","t12",GRAY,x=16,y=100,id="lbl_n_sub",width=190,lm="DOT")],on_click="- lvgl.page.show: page_news"),
  tile(248,286,"purple","vac","Aspirapolvere",[
@@ -844,7 +844,7 @@ ev=[*header("Prossimo evento"),
 # ----- Dettaglio temperature
 def tcard(y,nome,vid):
     return card(14,y,452,150,[lab(nome,"t18",GRAY,x=24,y=22),lab("--","t42",DARK,x=24,y=64,id=vid)])
-temp=[*header("Temperature in casa"),tcard(76,"Salotto","lbl_t2_sal"),tcard(240,"Caverna","lbl_t2_cav")]
+temp=[*header("Temperature in casa"),tcard(76,"Salotto","lbl_t2_sal"),tcard(240,"Studio","lbl_t2_cav")]
 # ----- Notizie e sport
 def tab2(id,other,x,t,show,hide,first=False):
     oc=f"""- lvgl.widget.show: {show}

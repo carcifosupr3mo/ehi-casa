@@ -65,8 +65,8 @@ intents:
   CasaRassegnaRsi:
     data:
       - sentences:
-          - "(dimmi|dammi|leggimi) le (ultime notizie|notizie) [di rsi|dal ticino|di oggi]"
-          - "(ultime notizie|notizie) (rsi|dal ticino)"
+          - "(dimmi|dammi|leggimi) le (ultime notizie|notizie) [di rsi|dalla regione|di oggi]"
+          - "(ultime notizie|notizie) (rsi|dalla regione)"
           - "rassegna (stampa|notizie)"
           - "ultime notizie [{tipo_notizie}]"
   CasaCinema:
@@ -144,13 +144,13 @@ intents:
   CasaFestivo:
     data:
       - sentences:
-          - "{quando_festa} è (festa|festivo|un giorno festivo|giorno festivo) [in ticino]"
-          - "è (festa|festivo|un giorno festivo) {quando_festa} [in ticino]"
-          - "c'è (festa|una festa) {quando_festa} [in ticino]"
+          - "{quando_festa} è (festa|festivo|un giorno festivo|giorno festivo) [nella regione]"
+          - "è (festa|festivo|un giorno festivo) {quando_festa} [nella regione]"
+          - "c'è (festa|una festa) {quando_festa} [nella regione]"
           - "(quando|che giorno) (è|cade) {festa}"
           - "in che data (cade|è) {festa}"
-          - "(qual è|quando è|dimmi) la prossima (festa|festività) [in ticino]"
-          - "(prossima festa|prossimi festivi|prossime feste) [in ticino]"
+          - "(qual è|quando è|dimmi) la prossima (festa|festività) [nella regione]"
+          - "(prossima festa|prossimi festivi|prossime feste) [nella regione]"
   CasaBatterie:
     data:
       - sentences:
@@ -216,11 +216,11 @@ lists:
         out: "atrio"
   tipo_notizie:
     values:
-      - in: "(ticino)"
-        out: "ticino"
+      - in: "(regione)"
+        out: "regione"
       - in: "(sport)"
         out: "sport"
-      - in: "(hockey|hcl)"
+      - in: "(hockey)"
         out: "hockey"
   importo:
     range:
@@ -274,8 +274,8 @@ lists:
         out: "camera_anna"
       - in: "(camera di luca|la camera di luca|camera luca)"
         out: "camera_luca"
-      - in: "(caverna|la caverna)"
-        out: "caverna"
+      - in: "(studio|lo studio)"
+        out: "studio"
       - in: "(camper|il camper)"
         out: "camper"
       - in: "(fuori|esterno|all'esterno|all'aperto)"

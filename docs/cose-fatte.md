@@ -21,7 +21,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Briefing del mattino, briefing al rientro, avviso calendario, fine stampa, bobine in esaurimento.
 
 ## Sicurezza e backup
-- Servizi web che rifiutano richieste da pagine esterne, chiave sulla chat, segreti in file protetti, backup giornalieri di Home Assistant e settimanali dei server.
+- Servizi web che rifiutano richieste da pagine esterne, chiave sulla chat, segreti in file protetti, backup giornalieri di Home Assistant.
 
 ## Monitoraggio
 - Uptime Kuma con avvisi sul telefono, provato con un guasto simulato; pannello dei server con grafici e screenshot.
@@ -30,7 +30,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Scelti e ordinati i componenti; firmware scritto e compilato, schema di cablaggio, comportamento dello schermo con la voce progettato.
 
 ## 15 dic · Pubblicazione
-- Pubblicata la documentazione e, dopo una pulizia di indirizzi, nomi e chiavi, il codice dell'assistente, i firmware dello schermo e del satellite e il case 3D. Repository in sola lettura.
+- Pubblicata la documentazione e, dopo una pulizia di indirizzi, nomi e chiavi, il codice dell'assistente, i firmware dello schermo e del satellite. Repository in sola lettura.
 
 ## 15 dic · Documentazione interna
 - Aggiornata la documentazione di lavoro: backup, agenti IA, avvisi, dashboard dei server, stato dello schermo, nuovo flusso voce progettato (non ancora realizzato) e procedure operative.
@@ -50,7 +50,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Home dello schermo: i testi non si sovrappongono più (titoli su due righe con la fonte sotto, etichette ad altezza fissa); verificato dall'autore.
 - Scritte seghettate dello schermo: i caratteri erano disegnati senza ammorbidimento; ora usano una resa più fine, quindi testi, ora e icone dovrebbero risultare lisci (verificato dall'autore).
 - Testi piccoli dello schermo (sottotitoli, nomi dei riquadri, fonti, etichette della barra) con un grigio più scuro per leggerli meglio; verificato dall'autore, il contrasto va bene.
-- Parola di attivazione "Ehi casa": addestrata e inserita nel programma del satellite insieme a "Okay Nabu" e "Hey Jarvis". Il programma è compilato ma non ancora installato, perché il satellite non è assemblato; la sensibilità si regolerà dopo la prova reale.
+- Parola di attivazione "Ehi casa": addestrata e inserita nel programma del satellite insieme a "Okay Nabu". Il programma è compilato ma non ancora installato, perché il satellite non è assemblato; la sensibilità si regolerà dopo la prova reale.
 
 ## 15 dic · Timer, ricerca e controlli
 - Timer vocali funzionanti; finché manca il satellite l'avviso arriva sul telefono.
@@ -60,7 +60,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Prompt dell'assistente più corto e funzioni aggiornate: timer a voce con annullamento onesto, ricerca web anche sui fatti recenti, un solo calendario letto. Provato dai test.
 
 ## 22 dic · Allineamento
-- Documentazione di lavoro riallineata allo stato reale: prompt corto e funzioni compatte come attuali, riserva locale provata, schermo riacceso e aggiornato, annuncio del promemoria all'ora esatta chiuso.
+- Documentazione di lavoro riallineata allo stato reale: prompt corto e funzioni compatte come attuali, riserva locale provata, annuncio del promemoria all'ora esatta chiuso.
 
 ## 22 dic · Sicurezza e dati personali
 - Calendario, liste, promemoria, memoria e briefing rispondono dal server di casa, senza passare dal modello linguistico esterno. Nella chat li legge una voce locale.
@@ -73,10 +73,10 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Ricontrollo di sicurezza dopo le correzioni: superato.
 
 ## 22 dic · Avvisi del server sul telefono
-- Home Assistant può ricevere gli avvisi del server di casa e mandarli sul telefono, con priorità alta per gli errori. Provato dal lato di Home Assistant, **manca la configurazione sul server**.
+- Home Assistant può ricevere gli avvisi del server di casa e mandarli sul telefono, con priorità alta per gli errori. Provato dal lato di Home Assistant. Il server è stato poi configurato; l'avviso di prova dal server è ancora da fare.
 
 ## 22 dic · Controllo completo del sistema
-- Nessun difetto bloccante. Tutte le frasi di prova passano (30 su 30).
+- Nessun difetto bloccante. Tutte le frasi di prova vengono riconosciute (30 su 30; la prova controlla il riconoscimento delle frasi).
 - L'assistente risponde giusto a 16 domande vere in pochi secondi, e i dati personali restano in casa.
 - Difetti minori trovati, corretti e ricontrollati: avviso del calendario, temperatura esterna letta da una sola fonte, conteggio delle bobine, e la domanda "cosa ti ricordi di me" che ora risponde in casa.
 
@@ -84,8 +84,13 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - L'assistente ha ora una sola voce per tutte le risposte, generata in casa (Piper), sia nella chat sia a voce. Prima le voci erano due, una delle quali nel cloud.
 
 ## 25 dic · Monitoraggio e termometri
-- La pagina di monitoraggio dei servizi è di nuovo visibile dentro la plancia di Home Assistant, anche da fuori casa (provato dal telefono).
+- La pagina di monitoraggio dei servizi è di nuovo visibile dentro la plancia di Home Assistant (provato dal telefono).
 - Tolti i falsi allarmi del monitoraggio sulla mappa del robot, che scattavano a ogni riavvio di Home Assistant: ora il controllo riprova tre volte prima di avvisare.
 - Aggiunti alla vista delle temperature tre termometri Matter con temperatura e umidità, e tolte le righe vecchie senza dati.
 
-*Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
+## 25 dic · Controllo completo e pulizia
+- Nuovo controllo completo di sicurezza, rete, copie e documenti. Le correzioni che si potevano fare subito sono state applicate: accessi ai servizi più stretti, monitoraggio in sola lettura, testi presi dal web isolati meglio.
+- Tolto dal server di casa un componente non più usato, con le sue vecchie credenziali.
+- Questa vetrina è stata ripulita: via gli ultimi nomi veri di dispositivi, sensori e luoghi rimasti nei file, e corrette alcune frasi che non corrispondevano più allo stato reale.
+
+*Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*

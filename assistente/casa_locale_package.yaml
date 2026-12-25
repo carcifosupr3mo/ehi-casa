@@ -1,8 +1,8 @@
 # Destinazione in HA: /config/packages/casa_locale.yaml  (versione 7, sostituisce il file intero)
 # Risposte immediate senza IA: sensori interni (rest + template), intent_script e script delle routine.
 # I sensori si chiamano sensor.locale_* e NON vanno esposti ad Assist (niente device_class, quindi HA non li espone da solo).
-# switch.presa_stampante resta NON esposto. Entità reali già verificate: luci rgbw2_lampada e rgbw2_tv, Denon denon_avr_x2600h_2 (sorgente "TV Audio"),
-# aspirapolvere vacuum.robot (integrazione Dreame, stanze: cucina 1, pranzo 4, atrio 5, salotto 6; WC e scale esclusi).
+# switch.presa_stampante resta NON esposto. Le entità sono segnaposto: luci, amplificatore (sorgente "TV Audio"),
+# aspirapolvere vacuum.robot (le stanze hanno un numero ciascuna).
 # Novità v7: sensor.locale_batterie / locale_temperature / locale_energia / locale_nas (testo pronto da leggere),
 # frasi per cambio, festività, batterie, temperature, energia, NAS, e "lava" oltre ad "aspira" per il robot.
 
@@ -173,8 +173,8 @@ template:
           - sensor.stazione_meteo_temperatura
           - sensor.sensore_temperatura_esempio_relative_humidity_p_2_2
           - sensor.sensore_temperatura_esempio_temperature_p_2_1
-          - sensor.sonoff_snzb_02d_temperatura
-          - sensor.sonoff_snzb_02d_umidita
+          - sensor.sensore_7_temperatura
+          - sensor.sensore_7_umidita
       - trigger: time_pattern
         minutes: "/10"
       - trigger: homeassistant
@@ -188,17 +188,17 @@ template:
         {%- set e = ['sensor.sensore_2_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_2_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Anna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camera_luca: >-
         {%- set e = ['sensor.sensore_3_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_3_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}In camera di Luca {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
-      t_caverna: >-
-        {%- set e = ['sensor.sensore_5_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_5_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nella caverna {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+      t_studio: >-
+        {%- set e = ['sensor.sensore_5_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_5_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nello studio {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_camper: >-
-        {%- set e = ['sensor.sonoff_snzb_02d_temperatura', 'sensor.sensore_6_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sonoff_snzb_02d_umidita', 'sensor.sensore_6_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nel camper {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
+        {%- set e = ['sensor.sensore_7_temperatura', 'sensor.sensore_6_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_7_umidita', 'sensor.sensore_6_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Nel camper {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       t_fuori: >-
         {%- set e = ['sensor.stazione_meteo_temperatura', 'sensor.sensore_4_temperature'] | select('has_value') | list -%}{%- set h = ['sensor.sensore_4_humidity'] | select('has_value') | list -%}{%- if e and states(e[0]) | is_number -%}{%- set v = states(e[0]) | float(0) -%}Fuori {{ ('meno ' ~ (v | abs | round(1) | string | replace('.', ',') | replace(',0', ''))) if v < 0 else (v | round(1) | string | replace('.', ',') | replace(',0', '')) }} gradi{% if h and states(h[0]) | is_number %} e {{ states(h[0]) | float(0) | round(0) | int }} per cento di umidità{% endif %}{%- endif -%}
       muti: >-
-        {%- set l = [('salotto', t_salotto), ('camera MS', t_camera_ms), ('camera di Anna', t_camera_anna), ('camera di Luca', t_camera_luca), ('la caverna', t_caverna), ('il camper', t_camper), ('fuori', t_fuori)] -%}
+        {%- set l = [('salotto', t_salotto), ('camera MS', t_camera_ms), ('camera di Anna', t_camera_anna), ('camera di Luca', t_camera_luca), ('lo studio', t_studio), ('il camper', t_camper), ('fuori', t_fuori)] -%}
         {{ l | rejectattr(1) | map(attribute=0) | join(', ') }}
       testo: >-
-        {%- set l = [t_salotto, t_camera_ms, t_camera_anna, t_camera_luca, t_caverna, t_camper, t_fuori] | select | list -%}
+        {%- set l = [t_salotto, t_camera_ms, t_camera_anna, t_camera_luca, t_studio, t_camper, t_fuori] | select | list -%}
         {%- if l | count == 0 -%}Nessun sensore di temperatura risponde in questo momento.
         {%- else -%}{{ l | join('. ') }}.{% if (muti | string | trim) not in ['', 'None'] %} Non rispondono i sensori di: {{ muti | trim }}.{% endif %}{%- endif -%}
     sensor:
@@ -211,11 +211,11 @@ template:
           camera_ms: "{{ t_camera_ms if t_camera_ms | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
           camera_anna: "{{ t_camera_anna if t_camera_anna | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
           camera_luca: "{{ t_camera_luca if t_camera_luca | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
-          caverna: "{{ t_caverna if t_caverna | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
+          studio: "{{ t_studio if t_studio | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
           camper: "{{ t_camper if t_camper | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
           fuori: "{{ t_fuori if t_fuori | string | trim != '' else 'Il sensore non risponde in questo momento' }}"
 
-  # Energia: ogni 2 minuti e all'avvio. Totale casa (Totale_Assorbimento_W), fotovoltaico (Pro3EM FV, valore assoluto) e carichi sopra 50 watt.
+  # Energia: ogni 2 minuti e all'avvio. Totale casa , fotovoltaico (valore assoluto) e carichi sopra 50 watt.
   - trigger:
       - trigger: time_pattern
         minutes: "/2"
@@ -223,9 +223,9 @@ template:
         event: start
     variables:
       consumo: "{{ states('sensor.totale_assorbimento_w') | float(-1) }}"
-      fv: "{{ states('sensor.pro3em_fv_total_active_power') | float(0) | abs }}"
+      fv: "{{ states('sensor.fotovoltaico_potenza') | float(0) | abs }}"
       carichi: >-
-        {%- set l = [('PC KK', 'sensor.plus2pm_pc_switch_0_power'), ('monitor del PC KK', 'sensor.plus2pm_pc_switch_1_power'), ('PC NAS', 'sensor.plus2pm_rack_switch_0_power'), ('switch di rete', 'sensor.plus2pm_rack_switch_1_power'), ('lavatrice', 'sensor.plus1pm_lavatrice_switch_0_power'), ('asciugatrice', 'sensor.plus1pm_asciugatrice_switch_0_power'), ('deumidificatore', 'sensor.inspelning_deumidificatore_potenza'), ('lavastoviglie', 'sensor.plus1pm_lavastoviglie_switch_0_power'), ('stampante 3D', 'sensor.bambu_p1s_power')] -%}
+        {%- set l = [('PC', 'sensor.presa_pc_0_power'), ('monitor del PC', 'sensor.presa_pc_1_power'), ('PC NAS', 'sensor.presa_rack_0_power'), ('switch di rete', 'sensor.presa_rack_1_power'), ('lavatrice', 'sensor.presa_lavatrice_0_power'), ('asciugatrice', 'sensor.presa_asciugatrice_0_power'), ('deumidificatore', 'sensor.presa_deumidificatore_potenza'), ('lavastoviglie', 'sensor.presa_lavastoviglie_0_power'), ('stampante 3D', 'sensor.presa_stampante_power')] -%}
         {%- set ns = namespace(t=[]) -%}
         {%- for n, e in l if states(e) | float(0) > 50 -%}{%- set ns.t = ns.t + [{'n': n, 'w': states(e) | float(0)}] -%}{%- endfor -%}
         {%- for x in ns.t | sort(attribute='w', reverse=true) -%}{{ x.n }} {{ x.w | round(0) | int }} watt{{ ', ' if not loop.last else '' }}{%- endfor -%}
@@ -244,7 +244,7 @@ template:
           consumo_w: "{{ consumo }}"
           fotovoltaico_w: "{{ fv }}"
 
-  # NAS Synology (sensori "MAGAZZINO ..."): ogni 10 minuti e all'avvio. Spazio libero dei volumi, stato e temperatura dei dischi.
+  # NAS: ogni 10 minuti e all'avvio. Spazio libero dei volumi, stato e temperatura dei dischi.
   - trigger:
       - trigger: time_pattern
         minutes: "/10"
@@ -252,24 +252,24 @@ template:
         event: start
     variables:
       testo_nas: >-
-        {%- set vols = [('1', 'sensor.magazzino_used_space_2', 'sensor.magazzino_volume_used_2'), ('2', 'sensor.magazzino_used_space', 'sensor.magazzino_volume_used'), ('3', 'sensor.magazzino_volume_3_spazio_utilizzato', 'sensor.magazzino_volume_3_volume_utilizzato')] -%}
+        {%- set vols = [('1', 'sensor.nas_used_space_2', 'sensor.nas_volume_used_2'), ('2', 'sensor.nas_used_space', 'sensor.nas_volume_used'), ('3', 'sensor.nas_volume_3_spazio_utilizzato', 'sensor.nas_volume_3_volume_utilizzato')] -%}
         {%- set ns = namespace(v=[], problemi=[], tmin=100, tmax=0, nmax='', n_dischi=0) -%}
         {%- for n, u, p in vols if states(u) | is_number and states(p) | float(0) > 0 -%}
         {%- set usato = states(u) | float(0) -%}
         {%- set tot = usato / (states(p) | float(0) / 100) -%}
         {%- set ns.v = ns.v + ['volume ' ~ n ~ ' ' ~ ((tot - usato) | round(1) | string | replace('.', ',')) ~ ' terabyte liberi su ' ~ (tot | round(1) | string | replace('.', ','))] -%}
         {%- endfor -%}
-        {%- for s in states.sensor if s.entity_id.startswith('sensor.magazzino') and ('(Drive' in s.name or '(Volume' in s.name) and s.name.endswith('Stato') and s.state not in ['normal', 'unavailable', 'unknown'] -%}
-        {%- set ns.problemi = ns.problemi + [s.name | replace('MAGAZZINO ', '') | replace('(', '') | replace(')', '') ~ ' è ' ~ s.state] -%}
+        {%- for s in states.sensor if s.entity_id.startswith('sensor.nas') and ('(Drive' in s.name or '(Volume' in s.name) and s.name.endswith('Stato') and s.state not in ['normal', 'unavailable', 'unknown'] -%}
+        {%- set ns.problemi = ns.problemi + [s.name | replace('NAS ', '') | replace('(', '') | replace(')', '') ~ ' è ' ~ s.state] -%}
         {%- endfor -%}
-        {%- for s in states.binary_sensor if s.entity_id.startswith('binary_sensor.magazzino') and s.state == 'on' -%}
-        {%- set ns.problemi = ns.problemi + [s.name | replace('MAGAZZINO ', '')] -%}
+        {%- for s in states.binary_sensor if s.entity_id.startswith('binary_sensor.nas') and s.state == 'on' -%}
+        {%- set ns.problemi = ns.problemi + [s.name | replace('NAS ', '')] -%}
         {%- endfor -%}
-        {%- for s in states.sensor if s.entity_id.startswith('sensor.magazzino') and 'Drive' in s.name and s.name.endswith('Temperatura') and s.state | is_number -%}
+        {%- for s in states.sensor if s.entity_id.startswith('sensor.nas') and 'Drive' in s.name and s.name.endswith('Temperatura') and s.state | is_number -%}
         {%- set t = s.state | float(0) -%}
         {%- set ns.n_dischi = ns.n_dischi + 1 -%}
         {%- if t < ns.tmin -%}{%- set ns.tmin = t -%}{%- endif -%}
-        {%- if t > ns.tmax -%}{%- set ns.tmax = t -%}{%- set ns.nmax = s.name | replace('MAGAZZINO ', '') | replace('(', '') | replace(')', '') | replace(' Temperatura', '') -%}{%- endif -%}
+        {%- if t > ns.tmax -%}{%- set ns.tmax = t -%}{%- set ns.nmax = s.name | replace('NAS ', '') | replace('(', '') | replace(')', '') | replace(' Temperatura', '') -%}{%- endif -%}
         {%- endfor -%}
         {%- if ns.v | count == 0 and ns.n_dischi == 0 -%}Non riesco a leggere il NAS in questo momento.
         {%- else -%}
@@ -278,8 +278,8 @@ template:
         {%- endif -%}
         {%- if ns.v | count > 0 %} Spazio: {{ ns.v | join('; ') }}.{% endif -%}
         {%- if ns.n_dischi > 0 %} Dischi da {{ ns.tmin | round(0) | int }} a {{ ns.tmax | round(0) | int }} gradi, il più caldo è {{ ns.nmax }}.{% endif -%}
-        {%- if states('sensor.magazzino_temperature_7') | is_number %} Il NAS è a {{ states('sensor.magazzino_temperature_7') | float(0) | round(0) | int }} gradi.{% endif -%}
-        {%- if states('sensor.magazzino_cpu_utilization_total') | is_number %} Processore al {{ states('sensor.magazzino_cpu_utilization_total') | float(0) | round(0) | int }} per cento, memoria al {{ states('sensor.magazzino_memory_usage_real') | float(0) | round(0) | int }}.{% endif -%}
+        {%- if states('sensor.nas_temperature_7') | is_number %} Il NAS è a {{ states('sensor.nas_temperature_7') | float(0) | round(0) | int }} gradi.{% endif -%}
+        {%- if states('sensor.nas_cpu_utilization_total') | is_number %} Processore al {{ states('sensor.nas_cpu_utilization_total') | float(0) | round(0) | int }} per cento, memoria al {{ states('sensor.nas_memory_usage_real') | float(0) | round(0) | int }}.{% endif -%}
         {%- endif -%}
     sensor:
       - name: "Locale NAS"
@@ -611,7 +611,7 @@ script:
     sequence:
       - action: light.turn_on
         target:
-          entity_id: light.rgbw2_lampada, light.rgbw2_tv
+          entity_id: light.luce_lampada, light.luce_tv
         data:
           brightness_pct: 10
         continue_on_error: true

@@ -53,7 +53,7 @@ CALENDARI = [c.strip() for c in os.environ.get(
     "CALENDARI", "calendar.famiglia,calendar.persona1,calendar.persona2").split(",") if c.strip()]
 RSS = {
     "info": os.environ.get("RSI_RSS_INFO", "https://www.rsi.ch/info/?f=rss"),
-    "ticino": os.environ.get("RSI_RSS_TICINO", "https://www.rsi.ch/info/ticino-grigioni-e-insubria/?f=rss"),
+    "regione": os.environ.get("RSI_RSS_REGIONE", "https://www.rsi.ch/info/?f=rss"),
     "sport": os.environ.get("RSI_RSS_SPORT", "https://www.rsi.ch/sport/?f=rss"),
     "hockey": os.environ.get("RSI_RSS_HOCKEY", "https://www.rsi.ch/sport/hockey/?f=rss"),
 }
@@ -889,7 +889,7 @@ def prossimi_promemoria(n=5):
 
 
 # =============================================================================
-# 3. RSI NEWS, WEB_READ, FESTIVITA', CAMBIO, HCL
+# 3. RSI NEWS, WEB_READ, FESTIVITA', CAMBIO
 # =============================================================================
 _rss_cache = {}
 
@@ -927,8 +927,8 @@ def rassegna_rsi(testo="", quante=4):
         chiave, intro = "hockey", "Ecco le ultime dall'hockey su RSI Sport."
     elif re.search(r"sport|calcio|partit", low):
         chiave, intro = "sport", "Ecco le ultime di sport su RSI."
-    elif re.search(r"ticino|cantone|locali", low):
-        chiave, intro = "ticino", "Ecco le ultime notizie dal Ticino su RSI."
+    elif re.search(r"regione|locali", low):
+        chiave, intro = "regione", "Ecco le ultime notizie dalla regione su RSI."
     else:
         chiave, intro = "info", "Ecco le ultime notizie di RSI."
     try:
@@ -1054,7 +1054,7 @@ def pasqua(anno):
     return date(anno, mese, giorno)
 
 
-def festivi_ticino(anno):
+def festivi_regione(anno):
     p = pasqua(anno)
     f = {date(anno, 1, 1): "Capodanno", date(anno, 1, 6): "l'Epifania", date(anno, 3, 19): "San Giuseppe",
          p: "Pasqua", p + timedelta(days=1): "il Lunedì di Pasqua", p + timedelta(days=39): "l'Ascensione",
@@ -1071,8 +1071,8 @@ def risposta_festivi(testo=""):
     oggi = adesso().date()
     tutte = {}
     for a in (oggi.year, oggi.year + 1):
-        tutte.update(festivi_ticino(a))
-    nota = " Sono le festività più comuni in Ticino, per casi particolari controlla il calendario cantonale."
+        tutte.update(festivi_regione(a))
+    nota = " Sono le festività più comuni nella regione, per casi particolari controlla il calendario ufficiale."
     migliore = None
     alias = {"pasquetta": "lunedi di pasqua", "primo maggio": "festa del lavoro", "primo agosto": "festa nazionale svizzera",
              "festa nazionale": "festa nazionale svizzera", "ferragosto": "assunzione", "capodanno": "capodanno"}
@@ -1090,12 +1090,12 @@ def risposta_festivi(testo=""):
         return "%s è %s." % (nome[0].upper() + nome[1:], data_parlata(d))
     if "domani" in low:
         d = oggi + timedelta(days=1)
-        return ("Sì, domani è festa in Ticino: %s." % tutte[d]) if d in tutte else (
-            "No, domani %s non è un giorno festivo in Ticino." % ("è domenica, ma" if d.weekday() == 6 else "è un giorno normale,"))
+        return ("Sì, domani è festa nella regione: %s." % tutte[d]) if d in tutte else (
+            "No, domani %s non è un giorno festivo nella regione." % ("è domenica, ma" if d.weekday() == 6 else "è un giorno normale,"))
     if "oggi" in low:
-        return ("Sì, oggi è festa in Ticino: %s." % tutte[oggi]) if oggi in tutte else "No, oggi non è un giorno festivo in Ticino."
+        return ("Sì, oggi è festa nella regione: %s." % tutte[oggi]) if oggi in tutte else "No, oggi non è un giorno festivo nella regione."
     prossime = [(d, n) for d, n in sorted(tutte.items()) if d >= oggi][:3]
-    return "Le prossime feste in Ticino: " + "; ".join("%s, %s" % (n, data_parlata(d)) for d, n in prossime) + "." + nota
+    return "Le prossime feste nella regione: " + "; ".join("%s, %s" % (n, data_parlata(d)) for d, n in prossime) + "." + nota
 
 
 _cambio_cache = {}
@@ -1265,9 +1265,9 @@ def briefing():
     now = adesso()
     saluto = "Buongiorno" if now.hour < 12 else ("Buon pomeriggio" if now.hour < 18 else "Buonasera")
     testa = "%s. Oggi è %s." % (saluto, data_parlata(now.date()))
-    fest = festivi_ticino(now.year).get(now.date())
+    fest = festivi_regione(now.year).get(now.date())
     if fest:
-        testa += " Oggi in Ticino è festa: %s." % fest
+        testa += " Oggi nella regione è festa: %s." % fest
     return " ".join(x for x in [testa] + [pezzi.get(k, "") for k in ("meteo", "cal", "liste", "stampa", "news", "squadra")] if x).strip()
 
 
@@ -1485,7 +1485,7 @@ def info_testo(argomento, testo="", importo=None, da=None):
     arg = (argomento or "").lower().strip()
     if arg in ("notizie", "info"):
         return rassegna_rsi("")
-    if arg in ("ticino", "sport", "hockey"):
+    if arg in ("regione", "sport", "hockey"):
         return rassegna_rsi(arg)
     if arg in ("festivi", "festivita", "festività"):
         return risposta_festivi(testo)
@@ -1497,7 +1497,7 @@ def info_testo(argomento, testo="", importo=None, da=None):
         return funzioni_extra(testo) or FRASE_PRIVATA
     if arg == "briefing":
         return briefing()
-    return "Argomento non valido: usa notizie, ticino, sport, hockey, festivi, cambio oppure briefing."
+    return "Argomento non valido: usa notizie, regione, sport, hockey, festivi, cambio oppure briefing."
 
 
 # ---- Web (ricerca, Wikipedia, lettura pagina) -----------------------------------------------
@@ -1816,7 +1816,7 @@ def _funzioni_pubbliche(text):
         return dimentica_memoria(t)
     if re.search(r"\b(dove (ho|l'ho|abbiamo|hai)\s+(messo|messa|lasciato|lasciata|riposto|riposta|mess[oa])|cosa ti avevo detto|ti avevo detto|ricordi (dove|che|cosa)|cosa sai (di|su))\b", low):
         return cerca_memoria(t)
-    if re.search(r"\b(notizie|rassegna|news|ultime (notizie )?(rsi|dal ticino)|telegiornale)\b", low) and re.search(r"rsi|notizie|rassegna|news|ticino", low):
+    if re.search(r"\b(notizie|rassegna|news|ultime (notizie )?(rsi|dalla regione)|telegiornale)\b", low) and re.search(r"rsi|notizie|rassegna|news|regione", low):
         return rassegna_rsi(t)
     if re.search(r"festiv|giorno festivo|è festa|e' festa|c'è festa|giorno libero|prossima festa|prossimo festivo", low) or \
             re.search(r"\b(quando|che giorno|in che data|che data)\b.*\b(pasqua|pasquetta|natale|santo stefano|capodanno|epifania|ascensione|pentecoste|corpus domini|ognissanti|immacolata|assunzione|ferragosto|primo agosto|primo maggio)\b", low):

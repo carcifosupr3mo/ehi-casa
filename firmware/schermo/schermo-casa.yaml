@@ -604,7 +604,7 @@ sensor:
     internal: true
   - platform: homeassistant
     id: s_temp
-    entity_id: sensor.meteoswiss_at_0000_otl_temperature_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_temperature_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_h_temp
@@ -616,7 +616,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
   - platform: homeassistant
     id: s_umid
-    entity_id: sensor.meteoswiss_at_0000_otl_relative_humidity_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_relative_humidity_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_umid
@@ -624,7 +624,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f%%",x); return std::string(b);
   - platform: homeassistant
     id: s_vento
-    entity_id: sensor.meteoswiss_at_0000_otl_wind_speed_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_wind_speed_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_vento
@@ -632,7 +632,7 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f km/h",x); return std::string(b);
   - platform: homeassistant
     id: s_press
-    entity_id: sensor.meteoswiss_at_0000_otl_air_pressure_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_air_pressure_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_press
@@ -640,30 +640,30 @@ sensor:
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.0f",x); return std::string(b);
   - platform: homeassistant
     id: s_salotto
-    entity_id: sensor.timmerflotte_temp_hmd_sensor_temperatura
+    entity_id: sensor.sensore_salotto_temperatura
     on_value:
       - lvgl.label.update:
           id: lbl_t_tit
           text: !lambda |-
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0 Salotto",x); return std::string(b);
   - platform: homeassistant
-    id: s_caverna
+    id: s_studio
     entity_id: sensor.sensore_temperatura_esempio_temperature_p_2_1
     on_value:
       - lvgl.label.update:
           id: lbl_t_sub
           text: !lambda |-
-            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"Caverna %.1f\u00b0",x); return std::string(b);
+            if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"Studio %.1f\u00b0",x); return std::string(b);
   - platform: homeassistant
     id: s_salotto2
-    entity_id: sensor.timmerflotte_temp_hmd_sensor_temperatura
+    entity_id: sensor.sensore_salotto_temperatura
     on_value:
       - lvgl.label.update:
           id: lbl_t2_sal
           text: !lambda |-
             if(isnan(x)) return std::string("--"); static char b[40]; snprintf(b,sizeof(b),"%.1f\u00b0",x); return std::string(b);
   - platform: homeassistant
-    id: s_caverna2
+    id: s_studio2
     entity_id: sensor.sensore_temperatura_esempio_temperature_p_2_1
     on_value:
       - lvgl.label.update:
@@ -919,7 +919,7 @@ text_sensor:
     internal: true
   - platform: homeassistant
     id: ts_meteo
-    entity_id: weather.meteoswiss_at_0000_otl_weather_at_0000
+    entity_id: weather.meteoswiss_at_0000_xxx_weather_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_cond
@@ -999,7 +999,7 @@ text_sensor:
             return std::string("\U000F0595");
   - platform: homeassistant
     id: ts_allerta
-    entity_id: sensor.meteoswiss_at_0000_otl_most_severe_weather_warning_at_0000
+    entity_id: sensor.meteoswiss_at_0000_xxx_most_severe_weather_warning_at_0000
     on_value:
       - lvgl.label.update:
           id: lbl_m_all
@@ -1136,7 +1136,7 @@ binary_sensor:
   - platform: homeassistant
     id: b_l_lampada
     trigger_on_initial_state: true
-    entity_id: light.rgbw2_lampada
+    entity_id: light.luce_lampada
     on_state:
       - if:
           condition:
@@ -1160,7 +1160,7 @@ binary_sensor:
   - platform: homeassistant
     id: b_l_tv
     trigger_on_initial_state: true
-    entity_id: light.rgbw2_tv
+    entity_id: light.luce_tv
     on_state:
       - if:
           condition:
@@ -1184,7 +1184,7 @@ binary_sensor:
   - platform: homeassistant
     id: b_l_libreria
     trigger_on_initial_state: true
-    entity_id: light.caverna_led_libreria
+    entity_id: light.led_libreria
     on_state:
       - if:
           condition:
@@ -1926,7 +1926,7 @@ lvgl:
                         y: 0
                         align: center
               - label:
-                  text: "Notizie Ticino"
+                  text: "Notizie locali"
                   text_font: t12
                   text_color: 0x475467
                   x: 58
@@ -2980,7 +2980,7 @@ lvgl:
               - homeassistant.action:
                   action: light.turn_off
                   data:
-                    entity_id: light.rgbw2_lampada,light.rgbw2_tv,light.caverna_led_libreria,light.luca_led_letto,light.luca_led_scrivania,light.luci_natale_albero_black,light.luci_natale_entrata,light.natale
+                    entity_id: light.luce_lampada,light.luce_tv,light.led_libreria,light.luca_led_letto,light.luca_led_scrivania,light.luci_natale_albero_black,light.luci_natale_entrata,light.natale
             widgets:
               - label:
                   text: "Spegni tutte"
@@ -3011,7 +3011,7 @@ lvgl:
               - homeassistant.action:
                   action: light.toggle
                   data:
-                    entity_id: light.rgbw2_lampada
+                    entity_id: light.luce_lampada
             widgets:
               - label:
                   id: ic_l_lampada
@@ -3058,7 +3058,7 @@ lvgl:
               - homeassistant.action:
                   action: light.toggle
                   data:
-                    entity_id: light.rgbw2_tv
+                    entity_id: light.luce_tv
             widgets:
               - label:
                   id: ic_l_tv
@@ -3105,7 +3105,7 @@ lvgl:
               - homeassistant.action:
                   action: light.toggle
                   data:
-                    entity_id: light.caverna_led_libreria
+                    entity_id: light.led_libreria
             widgets:
               - label:
                   id: ic_l_libreria
@@ -4245,7 +4245,7 @@ lvgl:
             shadow_ofs_y: 6
             widgets:
               - label:
-                  text: "Caverna"
+                  text: "Studio"
                   text_font: t18
                   text_color: 0x475467
                   x: 24

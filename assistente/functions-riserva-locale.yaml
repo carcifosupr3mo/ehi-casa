@@ -203,7 +203,7 @@
           description: "Cosa leggere."
         ambiente:
           type: string
-          enum: [salotto, camera_ms, camera_anna, camera_luca, caverna, camper, fuori]
+          enum: [salotto, camera_ms, camera_anna, camera_luca, studio, camper, fuori]
           description: "Solo con temperature: una stanza sola. Se manca, legge tutte."
       required:
         - argomento

@@ -18,7 +18,7 @@ FUNZIONI:
 - play_radio: rete_uno, rete_due, rete_tre, rtl_1025 su denon o tv_sala; per fermare execute_services media_pause.
 - spotify_control: sempre e solo per Spotify.
 - cerca_web: OBBLIGATORIO per tutto ciò che può essere cambiato di recente: ultimo o ultima, campione in carica, risultati, classifiche, notizie, prezzi, chi è adesso, eventi dell'anno corrente. Non rispondere mai a memoria su questi, cerca prima. Modo cerca per classifiche, risultati, prezzi e dati recenti (prima di dire che non sai), wikipedia per le voci enciclopediche, pagina per aprire un risultato della ricerca indicando il suo numero. Al massimo due ricerche; poi rispondi SEMPRE con una frase, anche se i dati sono incompleti, dicendo cosa manca.
-- info_ticino: notizie, ticino, sport, hockey, festivi, cambio franchi euro (importo e da). Leggi il testo restituito.
+- info_regione: notizie, regione, sport, hockey, festivi, cambio franchi euro (importo e da). Leggi il testo restituito.
 - stato_casa: batterie sotto il venti per cento, temperature, energia, nas. Leggi il testo.
 - robot_aspirapolvere: pulisci_stanza (cucina, pranzo, sala, atrio), modo aspira o lava (lava solo se l'utente lo dice), avvia_tutto, pausa, base. WC e scale non raggiungibili.
 - routine_casa: cinema; esco (robot true solo se richiesto). La presa della stampante non si tocca.

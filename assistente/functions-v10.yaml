@@ -385,8 +385,8 @@
     - variables:
         _function_result: '{{ resp.content.text }}'
 - spec:
-    name: info_ticino
-    description: 'Info pronte per la voce: notizie, ticino, sport, hockey (RSI), festivi (testo = domanda), cambio CHF/EUR (importo, da).'
+    name: info_regione
+    description: 'Info pronte per la voce: notizie, regione, sport, hockey (RSI), festivi (testo = domanda), cambio CHF/EUR (importo, da).'
     parameters:
       type: object
       properties:
@@ -394,7 +394,7 @@
           type: string
           enum:
           - notizie
-          - ticino
+          - regione
           - sport
           - hockey
           - festivi
@@ -419,10 +419,10 @@
     sequence:
     - variables:
         _function_result: 'Rifiutato: argomento non disponibile.'
-    - if: "{{ argomento not in ['notizie','ticino','sport','hockey','festivi','cambio'] }}"
+    - if: "{{ argomento not in ['notizie','regione','sport','hockey','festivi','cambio'] }}"
       then:
       - stop: argomento non permesso
-    - if: "{{ argomento in ['notizie','ticino','sport','hockey'] }}"
+    - if: "{{ argomento in ['notizie','regione','sport','hockey'] }}"
       then:
       - action: script.ia_lettura_web
     - service: rest_command.assistente_info
@@ -455,7 +455,7 @@
           - camera_ms
           - camera_anna
           - camera_luca
-          - caverna
+          - studio
           - camper
           - fuori
           description: 'Solo con temperature: una stanza sola. Se manca, legge tutte.'

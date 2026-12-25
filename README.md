@@ -40,13 +40,13 @@ Approfondimento: [docs/architettura.md](docs/architettura.md).
 - **L'IA può fare solo ciò che è in elenco.** Comanda un elenco fisso di dispositivi, con servizi e parametri controllati uno per uno; tutto il resto viene rifiutato. Se in una richiesta ha letto un testo dal web, in quella stessa richiesta non esegue comandi.
 - **I dati personali non vanno all'IA esterna.** Calendario, liste, promemoria e memoria li gestisce il server di casa, senza passare dal modello linguistico esterno.
 - **Si verifica prima di dire "fatto".** Esempio: per il monitoraggio abbiamo spento di proposito un servizio e controllato che l'avviso arrivasse.
-- **Backup automatici** di Home Assistant e dei server.
+- **Backup automatici** di Home Assistant, ogni giorno.
 
 ## Stato del progetto
 **Fatto e provato**: corsia veloce, agente IA con riserva, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
 **Pronto, da caricare**: l'ultimo aggiornamento del firmware dello schermo (compilato, non ancora installato).
-**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D (i file STL verranno aggiunti qui), prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
+**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D, prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
 
@@ -69,6 +69,6 @@ LICENSE       MIT
 ## Sola lettura
 Questo repository è **una vetrina: si legge, non si modifica**. Non accetto contributi, pull request o modifiche. Se il progetto ti ispira, usalo come riferimento per costruire il tuo.
 
-Per sicurezza, indirizzi, nomi e chiavi del progetto reale sono stati sostituiti con segnaposto.
+Per sicurezza, indirizzi, nomi, entità e chiavi del progetto reale sono stati sostituiti con segnaposto. Il codice in `server/` è una copia del 22 dicembre e non contiene le modifiche successive.
 
 *Progetto personale, rilasciato con licenza MIT.*
