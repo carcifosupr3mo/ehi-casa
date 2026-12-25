@@ -84,7 +84,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - L'assistente ha ora una sola voce per tutte le risposte, generata in casa (Piper), sia nella chat sia a voce. Prima le voci erano due, una delle quali nel cloud.
 
 ## 25 dic · Monitoraggio e termometri
-- La pagina di monitoraggio dei servizi è di nuovo visibile dentro la plancia di Home Assistant, anche da fuori casa.
+- La pagina di monitoraggio dei servizi è di nuovo visibile dentro la plancia di Home Assistant, anche da fuori casa (provato dal telefono).
+- Tolti i falsi allarmi del monitoraggio sulla mappa del robot, che scattavano a ogni riavvio di Home Assistant: ora il controllo riprova tre volte prima di avvisare.
 - Aggiunti alla vista delle temperature tre termometri Matter con temperatura e umidità, e tolte le righe vecchie senza dati.
 
 *Prossime voci: assemblaggio, case 3D (i file STL li aggiungerà l'autore quando finiti), prova a voce, firmware definitivo.*
