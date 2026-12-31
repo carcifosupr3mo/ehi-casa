@@ -103,4 +103,10 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Dalla sera del 31, Home Assistant passa da un piccolo servizio in casa che sceglie il fornitore: Claude Haiku 5.5 come principale e Gemini 3.8 Flash come alternativa, con tetti di spesa. Verifica: 18 domande vere su 18, circa 2,6 secondi.
 - I due fornitori sono stati provati dal vivo come riserva l'uno dell'altro. Pubblicato il codice dell'instradatore.
 
+## 31 dic · Resoconto dei costi dell'IA
+- L'instradatore manda a Home Assistant i numeri di spesa: spesa di oggi e del ciclo per ogni fornitore, domande, credito stimato. Sono stime dai contatori di casa.
+- Installati i sensori e la pagina "Costi IA" con i grafici: i sensori coincidono con i contatori, la pagina è visibile e la notifica di prova è arrivata sul telefono.
+- **Ancora da verificare**: il primo resoconto serale automatico.
+- Pubblicato il codice della parte Home Assistant.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
