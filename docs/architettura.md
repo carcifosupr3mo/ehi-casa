@@ -6,9 +6,8 @@ flowchart LR
   C[Chat web] --> HA
   T[Schermo touch] <--> HA
   HA[Home Assistant OS] -->|frasi note| FAST[Corsia veloce locale]
-  HA -->|richieste complesse| LLM[NVIDIA Nemotron + 12 funzioni]
+  HA -->|richieste complesse| LLM[Google Gemini + 12 funzioni]
   HA -->|calendario, liste, memoria| PRIV[Risposte personali in casa]
-  LLM -. riserva .-> OLL[Ollama locale]
   HA --> TTS[Piper, voce italiana in casa]
   subgraph PVE[Proxmox · container HOME]
     W[Whisper STT]
@@ -31,8 +30,7 @@ flowchart LR
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
 | Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
-| NVIDIA Nemotron 3.5 Super | LLM principale, via Extended OpenAI Conversation |
-| Ollama su portatile | Piano B locale |
+| Google Gemini 3.8 Flash | LLM principale, via Extended OpenAI Conversation |
 | SearXNG | Ricerca web privata |
 | ESPHome + LVGL | Firmware dello schermo e del satellite, compilati sul container |
 | Uptime Kuma + pannello | Monitoraggio e vista dei server |
@@ -41,9 +39,8 @@ flowchart LR
 1. Ingresso da chat, app o satellite.
 2. Corsia veloce: frasi note (meteo, stampante, luci, radio, cambio, batterie…) in ~20 ms.
 3. Frasi personali (calendario, liste, promemoria, memoria): risponde il server di casa, prima dell'IA.
-4. Altrimenti l'agente IA con 12 funzioni (4–9 s).
-5. Se l'IA fallisce: riserva su Ollama, con un insieme ridotto di funzioni.
-6. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
+4. Altrimenti l'agente IA con 12 funzioni (circa 5 s).
+5. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
 
 ## Protezioni dell'agente IA
 - **Elenco dei permessi**: l'IA comanda solo i dispositivi in un elenco fisso. Anche i servizi e i parametri sono controllati; ciò che non è previsto viene rifiutato e l'assistente lo dice.

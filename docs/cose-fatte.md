@@ -96,4 +96,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Pubblicato il codice aggiornato di chat, foto e mappa e la configurazione attuale dell'agente.
 - Questa vetrina è stata ripulita: via gli ultimi nomi veri di dispositivi, sensori e luoghi rimasti nei file, e corrette alcune frasi che non corrispondevano più allo stato reale.
 
+## 30-31 dic · Nuovo modello e versione 12
+- Il modello linguistico principale è ora Google Gemini 3.8 Flash, sempre tramite Extended OpenAI Conversation.
+- Prompt e funzioni alla versione 12: regole più chiare su quale funzione scegliere, la ricerca web rifiuta le domande sulla casa, e la chat non mostra più risultati grezzi di ricerca.
+- Verifica: 18 domande vere su 18 giuste, circa 5 secondi a risposta.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*

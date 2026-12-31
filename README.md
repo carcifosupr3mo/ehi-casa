@@ -20,7 +20,7 @@ Gli assistenti commerciali sono comodi, ma mandano tutto nel cloud e capiscono l
 
 1. **Ingresso**: la voce arriva da un satellite con microfono, oppure da una pagina chat o dall'app di Home Assistant. Il riconoscimento vocale (Whisper) gira in casa.
 2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA. Anche **calendario, liste, promemoria e memoria** rispondono così, sul server di casa: il modello linguistico esterno non li riceve più.
-3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (NVIDIA Nemotron 3.5 Super) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Se non risponde, c'è una riserva su un modello locale (Ollama).
+3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (Google Gemini 3.8 Flash) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie.
 4. **Risposta**: testo e voce in italiano. La voce è una sola per tutte le risposte ed è generata in casa (Piper), sia nella chat sia a voce. Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
 
 Approfondimento: [docs/architettura.md](docs/architettura.md).
@@ -43,7 +43,7 @@ Approfondimento: [docs/architettura.md](docs/architettura.md).
 - **Backup automatici** di Home Assistant, ogni giorno.
 
 ## Stato del progetto
-**Fatto e provato**: corsia veloce, agente IA con riserva, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
+**Fatto e provato**: corsia veloce, agente IA, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
 **Pronto, da caricare**: l'ultimo aggiornamento del firmware dello schermo (compilato, non ancora installato).
 **Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D, prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
