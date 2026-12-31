@@ -100,6 +100,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Provato Google Gemini 3.8 Flash come modello principale al posto di NVIDIA Nemotron, sempre tramite Extended OpenAI Conversation.
 - Prompt e funzioni alla versione 12: regole più chiare su quale funzione scegliere, la ricerca web rifiuta le domande sulla casa, e la chat non mostra più risultati grezzi di ricerca.
 - Verifica: 18 domande vere su 18 giuste, circa 5 secondi a risposta.
-- Dalla sera del 31, Home Assistant passa da un piccolo servizio in casa che sceglie il fornitore: Claude Haiku 5.5 come principale e Gemini 3.8 Flash come alternativa, con tetti di spesa. Verifica: 18 domande vere su 18, circa 2,6 secondi. Lavoro ancora in corso.
+- Dalla sera del 31, Home Assistant passa da un piccolo servizio in casa che sceglie il fornitore: Claude Haiku 5.5 come principale e Gemini 3.8 Flash come alternativa, con tetti di spesa. Verifica: 18 domande vere su 18, circa 2,6 secondi.
+- I due fornitori sono stati provati dal vivo come riserva l'uno dell'altro. Pubblicato il codice dell'instradatore.
 
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*

@@ -30,9 +30,9 @@ flowchart LR
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
 | Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
-| Scelta del fornitore | Piccolo servizio in casa tra Home Assistant e i modelli, con tetti di spesa |
+| Instradatore | Piccolo servizio in casa tra Home Assistant e i modelli: sceglie il fornitore, passa alla riserva e rispetta i tetti di spesa |
 | Claude Haiku 5.5 | LLM principale, via Extended OpenAI Conversation |
-| Google Gemini 3.8 Flash | LLM alternativo |
+| Google Gemini 3.8 Flash | LLM di riserva |
 | SearXNG | Ricerca web privata |
 | ESPHome + LVGL | Firmware dello schermo e del satellite, compilati sul container |
 | Uptime Kuma + pannello | Monitoraggio e vista dei server |
@@ -41,7 +41,7 @@ flowchart LR
 1. Ingresso da chat, app o satellite.
 2. Corsia veloce: frasi note (meteo, stampante, luci, radio, cambio, batterie…) in ~20 ms.
 3. Frasi personali (calendario, liste, promemoria, memoria): risponde il server di casa, prima dell'IA.
-4. Altrimenti l'agente IA con 12 funzioni (circa 3 s).
+4. Altrimenti l'agente IA con 12 funzioni (circa 3 s). Se il fornitore principale non risponde, l'instradatore passa alla riserva.
 5. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
 
 ## Protezioni dell'agente IA
