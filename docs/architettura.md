@@ -6,7 +6,7 @@ flowchart LR
   C[Chat web] --> HA
   T[Schermo touch] <--> HA
   HA[Home Assistant OS] -->|frasi note| FAST[Corsia veloce locale]
-  HA -->|richieste complesse| LLM[Google Gemini + 12 funzioni]
+  HA -->|richieste complesse| LLM[Scelta del fornitore in casa: Claude Haiku o Gemini, 12 funzioni]
   HA -->|calendario, liste, memoria| PRIV[Risposte personali in casa]
   HA --> TTS[Piper, voce italiana in casa]
   subgraph PVE[Proxmox · container HOME]
@@ -30,7 +30,9 @@ flowchart LR
 | Whisper small-int8 | Riconoscimento vocale italiano (protocollo Wyoming) |
 | Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
-| Google Gemini 3.8 Flash | LLM principale, via Extended OpenAI Conversation |
+| Scelta del fornitore | Piccolo servizio in casa tra Home Assistant e i modelli, con tetti di spesa |
+| Claude Haiku 5.5 | LLM principale, via Extended OpenAI Conversation |
+| Google Gemini 3.8 Flash | LLM alternativo |
 | SearXNG | Ricerca web privata |
 | ESPHome + LVGL | Firmware dello schermo e del satellite, compilati sul container |
 | Uptime Kuma + pannello | Monitoraggio e vista dei server |
@@ -39,7 +41,7 @@ flowchart LR
 1. Ingresso da chat, app o satellite.
 2. Corsia veloce: frasi note (meteo, stampante, luci, radio, cambio, batterie…) in ~20 ms.
 3. Frasi personali (calendario, liste, promemoria, memoria): risponde il server di casa, prima dell'IA.
-4. Altrimenti l'agente IA con 12 funzioni (circa 5 s).
+4. Altrimenti l'agente IA con 12 funzioni (circa 3 s).
 5. Risposta scritta + voce; se il comando riguarda luci, robot o musica lo schermo apre la pagina giusta.
 
 ## Protezioni dell'agente IA

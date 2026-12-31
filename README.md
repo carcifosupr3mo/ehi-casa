@@ -20,7 +20,7 @@ Gli assistenti commerciali sono comodi, ma mandano tutto nel cloud e capiscono l
 
 1. **Ingresso**: la voce arriva da un satellite con microfono, oppure da una pagina chat o dall'app di Home Assistant. Il riconoscimento vocale (Whisper) gira in casa.
 2. **Corsia veloce**: Home Assistant prova prima le frasi note (luci, stampante 3D, radio, robot aspirapolvere, meteo, cambio franchi/euro…). La risposta è quasi istantanea e non usa l'IA. Anche **calendario, liste, promemoria e memoria** rispondono così, sul server di casa: il modello linguistico esterno non li riceve più.
-3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico (Google Gemini 3.8 Flash) che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie.
+3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Un piccolo servizio in casa sceglie il fornitore: Claude Haiku 5.5 come principale e Google Gemini 3.8 Flash come alternativa, con un tetto di spesa.
 4. **Risposta**: testo e voce in italiano. La voce è una sola per tutte le risposte ed è generata in casa (Piper), sia nella chat sia a voce. Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
 
 Approfondimento: [docs/architettura.md](docs/architettura.md).
