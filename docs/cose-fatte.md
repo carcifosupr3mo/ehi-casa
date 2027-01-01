@@ -133,4 +133,12 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - "Ricordami quando torno a casa di..." mette di nuovo la cosa nella lista giusta: 32 prove su 32 e frase provata in chat. **Da provare in casa** la notifica al rientro.
 - Ricontrollate le copie di sicurezza: sono automatiche e l'ultimo giro controllato è riuscito.
 
+## 1 gen 2027 · Sezione "Comandi" e correzioni
+- Nuova sezione "Comandi" dentro Home Assistant: si aggiungono comandi scrivendo la frase e scegliendo dispositivi e azioni con nomi semplici, senza codice, senza IA e senza riavvii. Solo dispositivi di un elenco fisso. **Installata, da provare dal vivo.**
+- Luci della sera: all'ora scelta una notifica chiede se spegnere quelle rimaste accese. Non spegne niente da sola. Installata, da attivare scegliendo le luci.
+- Nella chat la scheda "Adesso" propone frasi adatte all'ora.
+- L'assistente rilegge lo stato prima di dire che un comando è fatto, e rispetta un volume massimo scelto da chi lo usa. Installato, da provare dal vivo.
+- I promemoria capiscono più modi di dire, e "dimentica" non cancella più quando più ricordi si somigliano: li elenca.
+- Il riquadro "Ultimo avviso" mostra l'ora giusta e toglie gli avvisi scaduti. Installato, da vedere con un avviso vero.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
