@@ -121,6 +121,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 
 ## 1 gen 2027 · Numeri in cifre nella chat
 - Le risposte in chat scrivono numeri e unità in cifre, per esempio 21,8 °C. Prima di passarle alla voce, la chat le riscrive in parole. La pronuncia sul satellite è ancora da verificare.
+- Corretti la conversione tra euro e franchi, che in alcune frasi andava al contrario, e la pronuncia di date, orari e unità.
+- Controllo generale dal vivo superato.
 - Documentazione di lavoro riordinata, con lo stato di oggi in testa a ogni documento e le decisioni già prese separate dai lavori aperti.
 
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
