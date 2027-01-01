@@ -49,11 +49,13 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 ### Prossimi passi
 Uno alla volta: si passa al successivo quando il precedente è installato, provato e documentato. L'ordine può cambiare.
 1. Prove dal vivo della sezione "Comandi", delle luci della sera e delle correzioni.
-2. Prove in casa di "accendi TV", "spegni TV" e della notifica al rientro.
-3. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
-4. Schermo: installazione dell'ultimo firmware.
-5. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
-6. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.
+2. Prove in casa di TV, volume, Spotify, radio, robot e promemoria.
+3. Comandi già pronti modificabili dalla sezione "Comandi": in lavorazione.
+4. Ultime correzioni di Home Assistant raccolte in un solo lavoro.
+5. Schermo: installazione dell'ultimo firmware.
+6. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
+7. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
+8. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
 

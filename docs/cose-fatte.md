@@ -141,4 +141,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - I promemoria capiscono più modi di dire, e "dimentica" non cancella più quando più ricordi si somigliano: li elenca.
 - Il riquadro "Ultimo avviso" mostra l'ora giusta e toglie gli avvisi scaduti. Installato, da vedere con un avviso vero.
 
+## 2 gen 2027 · Volume e musica
+- Il volume dell'amplificatore usa gli stessi numeri del suo display, con un massimo scelto da chi lo usa. "Alza il volume della TV" agisce sull'amplificatore, perché l'audio esce da lì. **Installato, da provare dal vivo.**
+- "Metti Spotify" accende l'amplificatore e riprende la musica; se non parte arriva una notifica con il motivo. **Installato, da provare dal vivo.**
+- L'avviso delle bobine quasi finite ha un pulsante per metterle nella lista della spesa. Installato, da vedere con un avviso vero.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
