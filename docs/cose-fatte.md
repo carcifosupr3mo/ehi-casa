@@ -128,4 +128,4 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 1 gen 2027 · Pagina dei comandi
 - Nuova pagina con i [comandi personalizzati](comandi-personalizzati.md): frasi, cosa fanno, come si spengono e cosa è stato davvero provato.
 
-*Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
+*I prossimi passi sono nel [README](../README.md#prossimi-passi).*

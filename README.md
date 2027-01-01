@@ -46,7 +46,17 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 **Fatto e provato**: corsia veloce, agente IA con riserva tra due fornitori, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
 **Pronto, da caricare**: l'ultimo aggiornamento del firmware dello schermo (compilato, non ancora installato).
-**Ancora da fare**: assemblare il satellite quando arrivano i pezzi, disegnare il case 3D, prova a voce, prova della parola di attivazione "Ehi casa" (già addestrata), cambio pagina dello schermo mentre l'assistente parla e poi ritorno al cerchio con il minimo ritardo.
+### Prossimi passi
+Uno alla volta: si passa al successivo quando il precedente è installato, provato e documentato. L'ordine può cambiare.
+1. Resoconto serale dei costi dell'IA: verifica del primo invio automatico.
+2. "Accendi TV" e "spegni TV": televisore e amplificatore con una frase sola.
+3. Promemoria al rientro: verifica della frase.
+4. Sezione "Comandi" nella plancia, per aggiungere comandi senza scrivere codice.
+5. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
+6. Schermo: installazione dell'ultimo firmware.
+7. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
+8. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.
+9. Correzioni minori raccolte in un solo lavoro.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
 
