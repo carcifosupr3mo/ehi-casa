@@ -114,4 +114,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Quattro le hanno fatte tutte giuste; il più economico ne ha sbagliate due, solo nei conti.
 - Dopo il confronto l'autore ha scelto il modello più capace: il principale è ora Claude Sonnet 5.6 al posto di Haiku 5.5, con Gemini 3.8 Flash di riserva. Il modello si cambia con un solo comando.
 
+## 1 gen 2027 · Satellite pronto per il montaggio
+- Firmware del satellite vocale ricompilato con l'ultima versione di ESPHome, con due parole di attivazione (Okay Nabu ed Ehi casa).
+- Guida di montaggio riscritta e ricontrollata sulle schede tecniche dei componenti.
+- Resta il montaggio: niente è ancora provato su hardware reale.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
