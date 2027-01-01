@@ -13,6 +13,13 @@ I comandi su misura della casa: cosa si dice, cosa succede, cosa è stato provat
 
 Nessuno è ancora stato provato a voce: serve il satellite.
 
+## Aggiungere un comando senza scrivere codice
+La sezione "Comandi" dentro Home Assistant è installata, da provare dal vivo con gli apparecchi veri.
+- **Cosa fa**: si scrivono le frasi, si scelgono i dispositivi con nomi semplici e le azioni. I comandi si possono provare, mettere in pausa, cambiare ed eliminare. Le frasi già usate o riservate sono rifiutate.
+- **Limiti**: 50 comandi, 4 frasi e 10 azioni per comando. Solo luci, TV, amplificatore e pochi altri dispositivi di un elenco fisso.
+- **Come funziona**: ogni comando è una normale automazione di Home Assistant, creata senza riavvio e senza IA.
+- **Scelte della casa**: volume massimo di TV e amplificatore, luci della sera e ora in cui arriva la domanda.
+
 ## Come funzionano
 1. Home Assistant confronta la frase con le frasi locali. Se la riconosce esegue subito, senza IA.
 2. Se non la riconosce, la frase passa all'IA, che ha funzioni equivalenti per quasi tutti questi comandi.
