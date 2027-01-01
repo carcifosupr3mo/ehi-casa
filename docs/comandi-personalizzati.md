@@ -1,12 +1,13 @@
 # Comandi personalizzati
 
-I comandi su misura della casa: cosa si dice, cosa succede, cosa è stato provato. Aggiornato il 1 gennaio 2027. Un comando nuovo entra qui solo quando è installato e provato.
+I comandi su misura della casa: cosa si dice, cosa succede, cosa è stato provato. Aggiornato il 1 gennaio 2027. Un comando nuovo entra qui quando è installato: la colonna delle prove dice se è già stato provato dal vivo.
 
 | Comando | Frase tipo | Stato delle prove |
 |---|---|---|
+| [Accendi TV e spegni TV](#accendi-tv-e-spegni-tv) | "accendi TV" | installato, da provare in casa con gli apparecchi veri |
 | [Cinema](#cinema) | "modalità cinema" | provato scrivendo, senza la TV |
 | [Esco di casa](#esco-di-casa) | "esco di casa" | provato scrivendo; la variante con il robot no |
-| [Al rientro](#al-rientro) | "ricordami quando torno a casa di..." | installato, in verifica |
+| [Al rientro](#al-rientro) | "ricordami quando torno a casa di..." | la frase funziona in chat; notifica al rientro da provare |
 | [Radio](#radio) | "metti Rete Tre sul Denon" | provata solo sul PC |
 | [Robot per stanza](#robot-per-stanza) | "pulisci la cucina" | provata la prima versione; "aspira" e "lava" no |
 
@@ -19,6 +20,12 @@ Nessuno è ancora stato provato a voce: serve il satellite.
 Per spegnere del tutto un comando vanno quindi tolte due cose: la frase locale e la funzione corrispondente dell'IA. Dopo aver tolto una frase basta ricaricare le frasi, senza riavviare Home Assistant.
 
 I file di base sono in [`assistente/`](../assistente/).
+
+## Accendi TV e spegni TV
+- **Frasi**: "accendi TV", "accendi la TV" (anche televisione, tele, televisore), "accendi la TV e il Denon". Per spegnere le stesse con "spegni".
+- **Cosa fa**: accende TV e amplificatore insieme e mette l'amplificatore sull'ingresso della TV. Risponde con lo stato letto davvero; se dopo circa un minuto uno dei due non risulta acceso arriva un avviso sul telefono.
+- **Prova**: 14 frasi su 14 riconosciute, senza eseguirle. Da provare in casa con TV e amplificatore veri.
+- **Come si spegne**: si disattiva l'automazione del comando in Home Assistant.
 
 ## Cinema
 - **Frasi**: "modalità cinema", "attiva (metti, avvia, accendi) la modalità cinema", "guardiamo un film", "vediamo un film", "facciamo partire un film".
@@ -34,9 +41,9 @@ I file di base sono in [`assistente/`](../assistente/).
 - **Come si spegne**: si tolgono le due frasi (con e senza robot) e, per l'IA, l'azione "esco" dalla funzione delle routine.
 
 ## Al rientro
-- **Frase**: "ricordami quando torno a casa di [cosa]".
+- **Frasi**: "ricordami quando torno a casa di [cosa]", "quando torno a casa ricordami di [cosa]". Con un'ora precisa resta un promemoria normale.
 - **Cosa fa**: aggiunge la voce a una lista. Al rientro arriva una notifica con gli eventi vicini e le cose da fare, poi la lista si svuota.
-- **Prova**: installata, in verifica.
+- **Prova**: 32 prove automatiche su 32, poi la frase scritta in chat ha messo la voce nella lista. Notifica al rientro da provare in casa.
 - **Come si spegne**: si disattiva l'automazione della notifica e si toglie la frase.
 
 ## Radio
