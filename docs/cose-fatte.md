@@ -119,4 +119,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Guida di montaggio riscritta e ricontrollata sulle schede tecniche dei componenti.
 - Resta il montaggio: niente è ancora provato su hardware reale.
 
+## 1 gen 2027 · Numeri in cifre nella chat
+- Le risposte in chat scrivono numeri e unità in cifre, per esempio 21,8 °C. Prima di passarle alla voce, la chat le riscrive in parole.
+- Documentazione di lavoro riordinata, con lo stato di oggi in testa a ogni documento e le decisioni già prese separate dai lavori aperti.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
