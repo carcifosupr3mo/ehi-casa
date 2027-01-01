@@ -1,10 +1,12 @@
 # Comandi personalizzati
 
-I comandi su misura della casa: cosa si dice, cosa succede, cosa è stato provato. Aggiornato il 1 gennaio 2027. Un comando nuovo entra qui quando è installato: la colonna delle prove dice se è già stato provato dal vivo.
+I comandi su misura della casa: cosa si dice, cosa succede, cosa è stato provato. Aggiornato il 2 gennaio 2027. Un comando nuovo entra qui quando è installato: la colonna delle prove dice se è già stato provato dal vivo.
 
 | Comando | Frase tipo | Stato delle prove |
 |---|---|---|
 | [Accendi TV e spegni TV](#accendi-tv-e-spegni-tv) | "accendi TV" | installato, da provare in casa con gli apparecchi veri |
+| [Volume](#volume) | "alza il volume della TV" | installato, da provare in casa |
+| [Metti Spotify](#metti-spotify) | "metti Spotify" | installato, da provare in casa |
 | [Cinema](#cinema) | "modalità cinema" | provato scrivendo, senza la TV |
 | [Esco di casa](#esco-di-casa) | "esco di casa" | provato scrivendo; la variante con il robot no |
 | [Al rientro](#al-rientro) | "ricordami quando torno a casa di..." | la frase funziona in chat; notifica al rientro da provare |
@@ -18,7 +20,7 @@ La sezione "Comandi" dentro Home Assistant è installata, da provare dal vivo co
 - **Cosa fa**: si scrivono le frasi, si scelgono i dispositivi con nomi semplici e le azioni. I comandi si possono provare, mettere in pausa, cambiare ed eliminare. Le frasi già usate o riservate sono rifiutate.
 - **Limiti**: 50 comandi, 4 frasi e 10 azioni per comando. Solo luci, TV, amplificatore e pochi altri dispositivi di un elenco fisso.
 - **Come funziona**: ogni comando è una normale automazione di Home Assistant, creata senza riavvio e senza IA.
-- **Scelte della casa**: volume massimo di TV e amplificatore, luci della sera e ora in cui arriva la domanda.
+- **Scelte della casa**: volume massimo dell'amplificatore, luci della sera e ora in cui arriva la domanda.
 
 ## Come funzionano
 1. Home Assistant confronta la frase con le frasi locali. Se la riconosce esegue subito, senza IA.
@@ -33,6 +35,18 @@ I file di base sono in [`assistente/`](../assistente/).
 - **Cosa fa**: accende TV e amplificatore insieme e mette l'amplificatore sull'ingresso della TV. Risponde con lo stato letto davvero; se dopo circa un minuto uno dei due non risulta acceso arriva un avviso sul telefono.
 - **Prova**: 14 frasi su 14 riconosciute, senza eseguirle. Da provare in casa con TV e amplificatore veri.
 - **Come si spegne**: si disattiva l'automazione del comando in Home Assistant.
+
+## Volume
+- **Frasi**: "alza (abbassa) il volume della TV" o "del Denon", anche "di 10"; "metti il volume del Denon a 45"; "silenzia la TV"; "a quanto è il volume del Denon".
+- **Cosa fa**: agisce sull'amplificatore, da cui esce anche l'audio della TV. I numeri sono quelli del suo display; senza numero cambia di 5. Si ferma al massimo scelto nella sezione "Comandi".
+- **Prova**: provato con un amplificatore finto. Da provare in casa con quello vero.
+- **Come si spegne**: si disattiva l'automazione del volume in Home Assistant.
+
+## Metti Spotify
+- **Frase**: "metti Spotify". Altre frasi si creano nella sezione "Comandi".
+- **Cosa fa**: accende l'amplificatore se serve e riprende la musica. Se non parte arriva una notifica con il motivo.
+- **Prova**: da provare in casa.
+- **Come si spegne**: pausa o Elimina nella sezione "Comandi".
 
 ## Cinema
 - **Frasi**: "modalità cinema", "attiva (metti, avvia, accendi) la modalità cinema", "guardiamo un film", "vediamo un film", "facciamo partire un film".
