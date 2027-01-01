@@ -128,4 +128,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 1 gen 2027 · Pagina dei comandi
 - Nuova pagina con i [comandi personalizzati](comandi-personalizzati.md): frasi, cosa fanno, come si spengono e cosa è stato davvero provato.
 
+## 1 gen 2027 · Comandi per la TV e promemoria al rientro
+- Installati "accendi TV" e "spegni TV": televisore e amplificatore con una frase sola, senza IA e senza riavviare Home Assistant. Le frasi sono riconosciute 14 su 14; **da provare in casa** con gli apparecchi veri.
+- "Ricordami quando torno a casa di..." mette di nuovo la cosa nella lista giusta: 32 prove su 32 e frase provata in chat. **Da provare in casa** la notifica al rientro.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
