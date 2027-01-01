@@ -109,4 +109,9 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - **Ancora da verificare**: il primo resoconto serale automatico.
 - Pubblicato il codice della parte Home Assistant.
 
+## 1 gen 2027 · Confronto tra modelli
+- Cinque modelli linguistici messi a confronto sulle stesse 18 domande, con il prompt e le funzioni veri e risultati finti.
+- Quattro le hanno fatte tutte giuste; il più economico ne ha sbagliate due, solo nei conti.
+- Resta in uso il modello attuale, che è anche il meno caro tra quelli senza errori.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
