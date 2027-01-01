@@ -6,7 +6,7 @@ flowchart LR
   C[Chat web] --> HA
   T[Schermo touch] <--> HA
   HA[Home Assistant OS] -->|frasi note| FAST[Corsia veloce locale]
-  HA -->|richieste complesse| LLM[Scelta del fornitore in casa: Claude Sonnet o Gemini, 12 funzioni]
+  HA -->|richieste complesse| LLM[Scelta del fornitore in casa: Claude Haiku o Gemini, 12 funzioni]
   HA -->|calendario, liste, memoria| PRIV[Risposte personali in casa]
   HA --> TTS[Piper, voce italiana in casa]
   subgraph PVE[Proxmox · container HOME]
@@ -31,7 +31,7 @@ flowchart LR
 | Piper | Sintesi vocale in casa: un'unica voce per tutte le risposte, nella chat e a voce |
 | Risposte personali | Calendario, liste, promemoria, memoria e briefing, gestiti dal server di casa senza IA esterna |
 | Instradatore | Piccolo servizio in casa tra Home Assistant e i modelli: sceglie il fornitore, passa alla riserva e rispetta i tetti di spesa |
-| Claude Sonnet 5.6 | LLM principale, via Extended OpenAI Conversation |
+| Claude Haiku 5.5 | LLM principale, via Extended OpenAI Conversation |
 | Google Gemini 3.8 Flash | LLM di riserva |
 | SearXNG | Ricerca web privata |
 | ESPHome + LVGL | Firmware dello schermo e del satellite, compilati sul container |

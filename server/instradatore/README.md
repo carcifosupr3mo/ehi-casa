@@ -3,7 +3,7 @@
 Un piccolo servizio, solo libreria standard di Python, che sta tra Home Assistant e i modelli linguistici.
 
 - Riceve richieste in formato OpenAI da Extended OpenAI Conversation.
-- Le passa al fornitore principale e, se questo non risponde, alla riserva. Oggi sono Claude Sonnet e Google Gemini, ciascuno riserva dell'altro. Il modello si cambia nel file `.env`, senza toccare il codice.
+- Le passa al fornitore principale e, se questo non risponde, alla riserva. Oggi sono Claude Haiku e Google Gemini, ciascuno riserva dell'altro.
 - Tiene il conto della spesa e si ferma ai tetti giornalieri e mensili che scegli tu.
 - Avvisa sul telefono, tramite Home Assistant, quando cambia fornitore o raggiunge un tetto.
 - Nel registro scrive solo numeri e nomi tecnici: mai domande, risposte, prompt o chiavi.

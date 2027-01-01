@@ -112,6 +112,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 1 gen 2027 · Confronto tra modelli
 - Cinque modelli linguistici messi a confronto sulle stesse 18 domande, con il prompt e le funzioni veri e risultati finti.
 - Quattro le hanno fatte tutte giuste; il più economico ne ha sbagliate due, solo nei conti.
-- Dopo il confronto l'autore ha scelto il modello più capace: il principale è ora Claude Sonnet 5.6 al posto di Haiku 5.5, con Gemini 3.8 Flash di riserva. Il modello si cambia con un solo comando.
+- Resta in uso il modello attuale, che è anche il meno caro tra quelli senza errori.
 
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*
