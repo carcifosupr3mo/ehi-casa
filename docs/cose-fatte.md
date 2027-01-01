@@ -125,4 +125,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Controllo generale dal vivo superato.
 - Documentazione di lavoro riordinata, con lo stato di oggi in testa a ogni documento e le decisioni già prese separate dai lavori aperti.
 
+## 1 gen 2027 · Pagina dei comandi
+- Nuova pagina con i [comandi personalizzati](comandi-personalizzati.md): frasi, cosa fanno, come si spengono e cosa è stato davvero provato.
+
 *Prossime voci: assemblaggio, case 3D, prova a voce, firmware definitivo.*

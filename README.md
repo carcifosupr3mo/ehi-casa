@@ -23,7 +23,7 @@ Gli assistenti commerciali sono comodi, ma mandano tutto nel cloud e capiscono l
 3. **Agente IA**: se la frase non è nota, la richiesta va a un modello linguistico che dispone di 12 funzioni: comandare i dispositivi permessi, leggere stati, meteo, stampante 3D, radio, Spotify, robot, ricerca web, Wikipedia, notizie. Un piccolo servizio in casa sceglie il fornitore: Claude Sonnet 5.6 come principale e Google Gemini 3.8 Flash come riserva, con un tetto di spesa. Se uno dei due non risponde, parte l'altro.
 4. **Risposta**: testo e voce in italiano. La voce è una sola per tutte le risposte ed è generata in casa (Piper), sia nella chat sia a voce. Se il comando riguarda luci, robot o musica, lo schermo apre da solo la pagina giusta.
 
-Approfondimento: [docs/architettura.md](docs/architettura.md).
+Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misura della casa, con lo stato delle prove: [docs/comandi-personalizzati.md](docs/comandi-personalizzati.md).
 
 ## I componenti
 - **Home Assistant**: il cuore, con entità, automazioni e agente di conversazione.
@@ -58,7 +58,7 @@ ESP32-S3 con microfono INMP441, amplificatore MAX98357A e altoparlante da 3 W, p
 ## Struttura del repository
 ```
 README.md
-docs/         architettura e registro delle cose fatte
+docs/         architettura, comandi personalizzati e registro delle cose fatte
 assistente/   prompt, funzioni IA, risposte locali e personali
 server/       chat, foto, mappa, instradatore del modello e configurazione dei container
 firmware/     schermo touch e satellite vocale (ESPHome)
