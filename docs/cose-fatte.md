@@ -106,7 +106,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 31 dic · Resoconto dei costi dell'IA
 - L'instradatore manda a Home Assistant i numeri di spesa: spesa di oggi e del ciclo per ogni fornitore, domande, credito stimato. Sono stime dai contatori di casa.
 - Installati i sensori e la pagina "Costi IA" con i grafici: i sensori coincidono con i contatori, la pagina è visibile e la notifica di prova è arrivata sul telefono.
-- **Ancora da verificare**: il primo resoconto serale automatico.
+- Il primo resoconto serale automatico è arrivato e i numeri coincidono con i contatori (1 gen 2027).
 - Pubblicato il codice della parte Home Assistant.
 
 ## 1 gen 2027 · Confronto tra modelli
