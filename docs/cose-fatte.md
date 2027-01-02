@@ -164,4 +164,7 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Robot: i nomi delle stanze si scelgono in alto, più comodo dal telefono. "Pulisci tutta la casa" fa solo le stanze permesse, anche se lo chiede l'assistente.
 - **Installato, da provare con gli apparecchi veri.**
 
+## 2 gen 2027 · Guida di montaggio del satellite
+- [Guida passo per passo](montaggio-satellite.md): pezzi, cosa si salda e cosa no, misure, 11 collegamenti numerati, caricamento e prima prova a voce. Lo schema dei collegamenti è nuovo. **Montaggio ancora da fare.**
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
