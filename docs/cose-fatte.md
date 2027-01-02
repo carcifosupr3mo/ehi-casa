@@ -151,6 +151,6 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - I pulsanti di Home Assistant e lo schermo usano gli stessi comandi: una modifica vale ovunque.
 - Dell'avviso al rientro si scelgono minuti, titolo e testo.
 - Azioni nuove: colore e sfumatura delle luci, scene, tutte le luci tranne quelle scelte, robot per stanza, attese più lunghe, ordine delle azioni.
-- Nella sezione "Comandi" tutte le voci sono divise per categoria, così si trovano prima. **Installato, da guardare dal vivo.**
+- Nella sezione "Comandi" tutte le voci sono divise per categoria, così si trovano prima. Visto dal vivo.
 
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
