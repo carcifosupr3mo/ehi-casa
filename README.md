@@ -27,7 +27,7 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 
 ## I componenti
 - **Home Assistant**: il cuore, con entità, automazioni e agente di conversazione.
-- **Pagine di Home Assistant**: sei schede con il nome (Casa, Luci, TV, Musica, Robot, Altro) e la sezione "Comandi", dove si aggiungono e si cambiano i comandi scegliendo frase, dispositivi e azioni.
+- **Pagine di Home Assistant**: sette schede con il nome (Casa, Luci, TV, Musica, Robot, Server, Altro), un panorama che segue il meteo nella pagina Casa e la sezione "Comandi", dove si aggiungono e si cambiano i comandi scegliendo frase, dispositivi e azioni.
 - **Server di casa** (Proxmox, container Debian con Docker): Whisper, ricerca web privata (SearXNG), pagina chat, servizio foto, mappa del robot, compilazione dei firmware.
 - **Schermo touch a muro** (ESP32-S3, 480×480): firmware scritto da zero con ESPHome e LVGL. Ha sei pagine (Home, Pulizia con mappa live, Luci, Meteo, Stampante 3D, Musica) e uno standby con foto a rotazione.
 - **Satellite vocale** (ESP32-S3, microfono, amplificatore e altoparlante): in costruzione, vedi sotto.
@@ -45,9 +45,9 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 
 ## Stato del progetto
 **Fatto e provato**: corsia veloce, agente IA con riserva tra due fornitori, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
-**Installato, da provare con gli apparecchi veri**: comandi per TV, volume e musica, sezione "Comandi" per crearli e cambiarli senza codice, nuove pagine di Home Assistant (Casa, Luci, TV, Musica, Robot, Altro).
+**Installato, da provare con gli apparecchi veri**: comandi per TV, volume e musica, sezione "Comandi" per crearli e cambiarli senza codice, nuove pagine di Home Assistant (Casa, Luci, TV, Musica, Robot, Server, Altro).
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
-**In preparazione**: la nuova grafica dello schermo, più semplice da usare; nella pagina Casa un panorama che segue il meteo e una pagina unica per lo stato dei servizi e i costi dell'IA.
+**In preparazione**: il firmware dello schermo con la nuova grafica, più semplice da usare. Il disegno è scelto.
 
 ### Prossimi passi
 Uno alla volta: si passa al successivo quando il precedente è installato, provato e documentato. L'ordine può cambiare.
@@ -55,7 +55,7 @@ Uno alla volta: si passa al successivo quando il precedente è installato, prova
 2. Prove in casa di TV, volume, Spotify, radio, robot e promemoria.
 3. Prove in casa dei comandi già pronti, ora modificabili dalla sezione "Comandi".
 4. Prove con gli apparecchi veri delle nuove pagine di Home Assistant: casa, luci, TV, musica e robot.
-5. Schermo: nuova grafica, più semplice da usare, in preparazione.
+5. Schermo: firmware con la nuova grafica, più semplice da usare. Il disegno è scelto, il firmware è in preparazione.
 6. Satellite vocale ([guida di montaggio](docs/montaggio-satellite.md) pronta): montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
 7. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
 8. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.

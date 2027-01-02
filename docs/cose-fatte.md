@@ -167,4 +167,11 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 ## 2 gen 2027 · Guida di montaggio del satellite
 - [Guida passo per passo](montaggio-satellite.md): pezzi, cosa si salda e cosa no, misure, 11 collegamenti numerati, caricamento e prima prova a voce. Lo schema dei collegamenti è nuovo. **Montaggio ancora da fare.**
 
+## 2 gen 2027 · Panorama del meteo e pagina Server
+- La pagina Casa si apre con un panorama che cambia con il meteo.
+- Nuova scheda Server: una pagina sola con lo stato dei servizi e, sotto, i costi dell'IA. Le schede in alto diventano sette.
+- Piccole correzioni: la pagina Casa lo dice quando liste o calendario non rispondono, e "Spegni tutte" comprende anche le luci senza una stanza.
+- **Installato, da guardare dal vivo.**
+- Schermo a parete: scelto il disegno della nuova grafica, firmware in preparazione.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*

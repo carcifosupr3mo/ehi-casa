@@ -53,13 +53,13 @@ flowchart LR
 
 ## Comandi e pagine di Home Assistant
 - **Comandi**: ogni comando creato o modificato è una normale automazione di Home Assistant. Vince sulla frase di base e si può mettere in pausa o riportare all'originale. Pulsanti, schermo e assistente usano lo stesso comando.
-- **Pagine**: Casa, Luci, TV, Musica, Robot e Altro. TV, musica e robot sono pagine del servizio della chat mostrate dentro Home Assistant.
+- **Pagine**: Casa (con un panorama che segue il meteo), Luci, TV, Musica, Robot, Server (stato dei servizi e costi dell'IA) e Altro. TV, musica e robot sono pagine del servizio della chat mostrate dentro Home Assistant.
 - **Robot**: pulisce solo le stanze di un elenco fisso, da qualunque parte arrivi il comando.
 
 Installati, da provare con gli apparecchi veri. Dettagli in [comandi-personalizzati.md](comandi-personalizzati.md).
 
 ## Schermo
-ESP32-S3 480×480 con firmware ESPHome + LVGL: Home, Pulizia (info e mappa live con comandi per stanza), Luci, Meteo, 3D (stampante), Musica; standby con foto a rotazione, impostazioni modificabili da Home Assistant. Una nuova grafica, più semplice, è in preparazione.
+ESP32-S3 480×480 con firmware ESPHome + LVGL: Home, Pulizia (info e mappa live con comandi per stanza), Luci, Meteo, 3D (stampante), Musica; standby con foto a rotazione, impostazioni modificabili da Home Assistant. Una nuova grafica, più semplice, è stata scelta e il firmware è in preparazione.
 
 ## Satellite voce (in costruzione)
 ESP32-S3 N16R8, microfono INMP441, amplificatore MAX98357A, altoparlante 3 W, wake word con microWakeWord, due bus I2S separati. Guida: [montaggio-satellite.md](montaggio-satellite.md).
