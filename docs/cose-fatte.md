@@ -157,4 +157,11 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Nuova pagina in Home Assistant per il robot aspirapolvere: si toccano le stanze sulla mappa, si sceglie come pulire e con quale potenza, poi Pausa, Riprendi e Torna alla base. Il robot fa solo le stanze permesse. **Installata, da provare con una pulizia vera.**
 - È la prima tappa delle pagine più ordinate e facili.
 
+## 2 gen 2027 · Pagine più ordinate in Home Assistant
+- Sei schede con il nome: Casa, Luci, TV, Musica, Robot e Altro. Le pagine di prima ci sono ancora e si aprono da Altro.
+- TV e Musica: accensione, volume fino al massimo scelto, Spotify e radio con tasti grandi.
+- Luci divise per stanza, con un tasto per spegnerle tutte.
+- Robot: i nomi delle stanze si scelgono in alto, più comodo dal telefono. "Pulisci tutta la casa" fa solo le stanze permesse, anche se lo chiede l'assistente.
+- **Installato, da provare con gli apparecchi veri.**
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*

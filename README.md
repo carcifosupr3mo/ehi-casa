@@ -51,7 +51,7 @@ Uno alla volta: si passa al successivo quando il precedente è installato, prova
 1. Prove dal vivo della sezione "Comandi", delle luci della sera e delle correzioni.
 2. Prove in casa di TV, volume, Spotify, radio, robot e promemoria.
 3. Prove in casa dei comandi già pronti, ora modificabili dalla sezione "Comandi".
-4. Pagine di Home Assistant più ordinate e facili da usare: in lavorazione, la prima (robot) è installata.
+4. Prove con gli apparecchi veri delle nuove pagine di Home Assistant: casa, luci, TV, musica e robot.
 5. Schermo: nuova grafica, più semplice da usare, in preparazione.
 6. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
 7. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
