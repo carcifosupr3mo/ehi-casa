@@ -51,10 +51,11 @@ Uno alla volta: si passa al successivo quando il precedente è installato, prova
 1. Prove dal vivo della sezione "Comandi", delle luci della sera e delle correzioni.
 2. Prove in casa di TV, volume, Spotify, radio, robot e promemoria.
 3. Prove in casa dei comandi già pronti, ora modificabili dalla sezione "Comandi".
-4. Schermo: installazione dell'ultimo firmware.
-5. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
-6. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
-7. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.
+4. Pagine di Home Assistant più ordinate e facili da usare: in lavorazione.
+5. Schermo: nuova grafica, più semplice da usare, in preparazione.
+6. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
+7. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.
+8. Un assistente che ricorda e propone: suggerimenti da confermare con un tocco, mai azioni da solo senza conferma.
 
 Il racconto di quello che è stato fatto, passo per passo, è in [docs/cose-fatte.md](docs/cose-fatte.md).
 

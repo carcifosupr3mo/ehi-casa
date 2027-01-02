@@ -17,6 +17,7 @@ Nessuno è ancora stato provato a voce: serve il satellite.
 
 ## Aggiungere un comando senza scrivere codice
 La sezione "Comandi" dentro Home Assistant è installata, da provare dal vivo con gli apparecchi veri.
+- **Aspetto**: le voci sono divise per categoria, scelta in automatico in base al dispositivo.
 - **Cosa fa**: si scrivono le frasi, si scelgono i dispositivi con nomi semplici e le azioni. I comandi si possono provare, mettere in pausa, cambiare ed eliminare. Le frasi già usate o riservate sono rifiutate.
 - **Limiti**: 50 comandi. Solo i dispositivi di un elenco fisso.
 - **Come funziona**: ogni comando è una normale automazione di Home Assistant, creata senza riavvio e senza IA.
