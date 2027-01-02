@@ -45,7 +45,7 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 ## Stato del progetto
 **Fatto e provato**: corsia veloce, agente IA con riserva tra due fornitori, dati personali gestiti in casa, timer vocali, pagina chat, schermo touch con cerchio voce, foto e mappa del robot, automazioni, monitoraggio con avvisi, backup, controlli di sicurezza.
 **Fatto ma non ancora provato su hardware reale**: firmware del satellite vocale, con la parola di attivazione "Ehi casa" (scritto e compilato).
-**Pronto, da caricare**: l'ultimo aggiornamento del firmware dello schermo (compilato, non ancora installato).
+**In preparazione**: la nuova grafica dello schermo, più semplice da usare.
 ### Prossimi passi
 Uno alla volta: si passa al successivo quando il precedente è installato, provato e documentato. L'ordine può cambiare.
 1. Prove dal vivo della sezione "Comandi", delle luci della sera e delle correzioni.
