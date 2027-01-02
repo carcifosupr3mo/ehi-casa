@@ -85,6 +85,7 @@ I file di base sono in [`assistente/`](../assistente/).
 - **Frasi**: "pulisci (aspira) la cucina", "lava il salotto", "aspira e lava l'atrio"; "fai partire il robot", "pulisci tutta la casa"; "metti in pausa il robot"; "manda il robot alla base".
 - **Stanze**: cucina, sala da pranzo, salotto, atrio.
 - **Cosa fa**: "pulisci" e "aspira" usano solo le spazzole; "lava" aspira e lava insieme. Il lavaggio è rifiutato se manca il panno o c'è l'avviso dell'acqua. Il robot parte dopo circa 30 secondi.
+- **Pagina Robot**: le stesse pulizie si avviano anche dalla mappa in Home Assistant, scegliendo stanze, modo e potenza. Installata, da provare con una pulizia vera.
 - **Attenzione**: ogni comando che fa pulire cambia la modalità del robot.
 - **Prova**: provata la prima versione, solo spazzole. "Aspira" e "lava" della versione attuale non ancora provati.
 - **Come si spegne**: pausa nella sezione "Comandi".

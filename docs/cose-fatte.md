@@ -153,4 +153,8 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - Azioni nuove: colore e sfumatura delle luci, scene, tutte le luci tranne quelle scelte, robot per stanza, attese più lunghe, ordine delle azioni.
 - Nella sezione "Comandi" tutte le voci sono divise per categoria, così si trovano prima. Visto dal vivo.
 
+## 2 gen 2027 · Pagina del robot
+- Nuova pagina in Home Assistant per il robot aspirapolvere: si toccano le stanze sulla mappa, si sceglie come pulire e con quale potenza, poi Pausa, Riprendi e Torna alla base. Il robot fa solo le stanze permesse. **Installata, da provare con una pulizia vera.**
+- È la prima tappa delle pagine più ordinate e facili.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
