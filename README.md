@@ -50,7 +50,7 @@ Approfondimento: [docs/architettura.md](docs/architettura.md). Le frasi su misur
 Uno alla volta: si passa al successivo quando il precedente è installato, provato e documentato. L'ordine può cambiare.
 1. Prove dal vivo della sezione "Comandi", delle luci della sera e delle correzioni.
 2. Prove in casa di TV, volume, Spotify, radio, robot e promemoria.
-3. Comandi già pronti modificabili dalla sezione "Comandi": in lavorazione.
+3. Prove in casa dei comandi già pronti, ora modificabili dalla sezione "Comandi".
 4. Schermo: installazione dell'ultimo firmware.
 5. Satellite vocale: montaggio, prova a voce, taratura della parola di attivazione, case 3D. Passa davanti a tutto appena ci sono i pezzi.
 6. Meno IA online: raccolta in casa delle frasi non riconosciute, poi nuove regole locali.

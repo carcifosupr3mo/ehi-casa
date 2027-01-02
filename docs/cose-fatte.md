@@ -146,4 +146,10 @@ Registro del progetto in ordine di tempo. **Va aggiornato a ogni richiesta chius
 - "Metti Spotify" accende l'amplificatore e riprende la musica; se non parte arriva una notifica con il motivo. **Installato, da provare dal vivo.**
 - L'avviso delle bobine quasi finite ha un pulsante per metterle nella lista della spesa. Installato, da vedere con un avviso vero.
 
+## 2 gen 2027 · Comandi già pronti modificabili
+- Dalla sezione "Comandi" si cambiano anche i comandi che la casa aveva già: cinema, esco di casa, radio, TV, robot, promemoria al rientro. Si scelgono frasi, azioni e risposta, si mettono in pausa e si torna all'originale con un tocco. **Installato, da provare in casa.**
+- I pulsanti di Home Assistant e lo schermo usano gli stessi comandi: una modifica vale ovunque.
+- Dell'avviso al rientro si scelgono minuti, titolo e testo.
+- Azioni nuove: colore e sfumatura delle luci, scene, tutte le luci tranne quelle scelte, robot per stanza, attese più lunghe, ordine delle azioni.
+
 *I prossimi passi sono nel [README](../README.md#prossimi-passi).*
